@@ -340,26 +340,27 @@ export function ashCloud(seed = 36) {
 /** Creature-shaped ash: a dark silhouette of a tall head and broad shoulders on transparent — the closing shot's ash cloud. */
 export function creatureAsh(seed = 37) {
   const [c, g] = cv(512, 512), r = rng(seed);
-  g.fillStyle = 'rgba(52,48,46,.92)';
+  // Frankenstein's creature as a DARK silhouette: flat-top head, neck bolts, broad SQUARE shoulders.
+  // (was a rounded dome head with no bolts and 40 ragged ash puffs around the whole outline — it read as a
+  //  vague grey smudge, not a monster. The puffs are gone from the head/shoulders; a few remain at the bottom
+  //  edge only, where the figure dissolves into ash.)
+  g.fillStyle = 'rgba(28,24,22,.96)';
   g.beginPath();
-  // head: tall rounded dome, slightly flat brow
-  g.moveTo(256, 60);
-  g.bezierCurveTo(330, 60, 356, 120, 348, 180);
-  g.bezierCurveTo(344, 220, 320, 240, 300, 248);
-  // shoulders: broad, sloping down both sides
-  g.bezierCurveTo(380, 270, 440, 300, 460, 360);
-  g.bezierCurveTo(470, 400, 460, 440, 440, 470);
-  g.lineTo(72, 470);
-  g.bezierCurveTo(52, 440, 42, 400, 52, 360);
-  g.bezierCurveTo(72, 300, 132, 270, 212, 248);
-  g.bezierCurveTo(192, 240, 168, 220, 164, 180);
-  g.bezierCurveTo(156, 120, 182, 60, 256, 60);
-  g.closePath(); g.fill();
-  // ragged ash edge: darker puffs along the outline
-  for (let i = 0; i < 40; i++) {
-    const a = r() * Math.PI * 2, rad = 150 + r() * 90;
-    g.fillStyle = `rgba(40,36,34,${.4 + r() * .4})`;
-    g.beginPath(); g.arc(256 + Math.cos(a) * rad * 1.1, 260 + Math.sin(a) * rad * 0.8, 8 + r() * 18, 0, 7); g.fill();
+  // head: FLAT TOP (a rectangle with slightly rounded corners), flat brow — the monster's signature
+  g.moveTo(206, 56); g.lineTo(306, 56); g.lineTo(312, 120); g.lineTo(306, 190);
+  // neck
+  g.lineTo(282, 196); g.lineTo(282, 232);
+  // shoulders: broad, SQUARE, sloping only slightly — the monster's massive frame
+  g.lineTo(452, 262); g.lineTo(462, 360); g.lineTo(446, 470); g.lineTo(66, 470);
+  g.lineTo(50, 360); g.lineTo(60, 262); g.lineTo(230, 232); g.lineTo(230, 196);
+  g.lineTo(206, 190); g.lineTo(200, 120); g.closePath(); g.fill();
+  // neck bolts: two short horizontal bars sticking out of the neck (the other signature)
+  g.fillRect(196, 208, 34, 14);
+  g.fillRect(282, 208, 34, 14);
+  // ash dissolving at the bottom edge only (a few dark puffs where the figure meets the smoke)
+  for (let i = 0; i < 14; i++) {
+    g.fillStyle = `rgba(40,36,34,${.5 + r() * .4})`;
+    g.beginPath(); g.arc(90 + r() * 330, 450 + r() * 40, 8 + r() * 16, 0, 7); g.fill();
   }
   return c;
 }

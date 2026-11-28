@@ -21,7 +21,7 @@ export const OUTFITS = {
   polidori: { tunic: "#6e6e60", skin: "#ecd0b6", hair: "#3b2a20", moustache: "#3b2a20" },   // grey, dark moustache
   farmer: { tunic: "#5d6e3a", skin: "#d9a06a", cap: "#d9b23a", apron: "#d8c9a6" },          // green, straw-yellow cap
   scientist: { tunic: "#e8e4d8", skin: "#f5c9a0", hair: "#8a8a8a" },                       // pale coat, grey hair
-  creature: { tunic: "#4a4a4a", skin: "#9ab88a", hair: "#1a1a1a", stout: true },            // greenish skin, dark
+  creature: { tunic: "#4a4a4a", skin: "#9ab88a", hair: "#1a1a1a", stout: true, bolts: true, flatTop: true }, // greenish skin, dark, Frankenstein neck bolts + flat-top head
 };
 
 /** galea: iron bowl, brass brow band, cheek guards, transverse red crest */
@@ -85,14 +85,25 @@ export const romanFront = (p, key, opts = {}) => {
     p.gradFill(cp, O.cape, mul(O.cape, [0.6, 0.6, 0.7]), light); p.inkRing(cp, ow * 0.8, thick);
   }
   // ---- legs ----
+  // Walk (bodyFront-style): knee bends forward as the foot lifts, foot drawn with an INK
+  // outline + fill so it reads at small scale. opts.walk = true while walking, opts.step =
+  // walk phase 0..1, opts.lift = leg lift in design units (default 55, a snow trudge).
+  // NOTE: the old code used lift 30, no knee bend, no bob/sway — the walk read as a glide.
   const dress = !!O.dress;
+  const walking = !!opts.walk;
+  const lift = opts.lift ?? 55;
   for (const side of [-1, 1]) {
-    const up = Math.max(0, Math.sin(Math.PI * 2 * (step + (side > 0 ? 0.5 : 0)))) * 30 * (step ? 1 : 0);
+    const ph = step + (side > 0 ? 0.5 : 0);
+    const up = walking ? Math.max(0, Math.sin(Math.PI * 2 * ph)) * lift : 0;
     const hx = cx + side * 16 * u, fx = cx + side * 22 * u, fy = sole - 4 * u - up;
-    p.stroke(curve([hx, hipY], [(hx + fx) / 2 + side * 2 * u, (hipY + fy) / 2], [fx, fy]), 5.8 * u, legCol);
+    // knee bends forward as the foot lifts (control point moves with up)
+    const kx = (hx + fx) / 2 + side * (2 * u + up * 0.16), ky = (hipY + fy) / 2 - up * 0.08;
+    p.stroke(curve([hx, hipY], [kx, ky], [fx, fy]), 5.8 * u, legCol);
     const sandal = O.helmet ? LEATHER : "#5a3b2a";
-    p.stroke([[fx - side * 3 * u, fy], [fx + side * 13 * u, fy + 0.5 * u]], 7.5 * u + 3, INK);
-    p.stroke([[fx - side * 3 * u, fy], [fx + side * 13 * u, fy + 0.5 * u]], 7.5 * u, sandal);
+    // foot: toe forward, INK outline first then fill (footStroke-style)
+    const fA = [fx - side * 3 * u, fy], fB = [fx + side * 15 * u, fy + 0.5 * u];
+    p.stroke([fA, fB], 7.5 * u + 3, INK);
+    p.stroke([fA, fB], 7.5 * u, sandal);
     if (O.helmet) for (let k = 1; k <= 3; k++) p.stroke([[fx - 4 * u, fy - k * 0.07 * HH], [fx + 4 * u, fy - k * 0.07 * HH - 2 * u]], 2 * u, LEATHER);
   }
   // ---- upper body ----
@@ -116,6 +127,9 @@ export const romanFront = (p, key, opts = {}) => {
       case "reach": { const lf = (opts.lift || 0) * 0.62 * HH; return { pts: [s, [X(42), s[1] - 0.12 * HH - lf * 0.6], [X(82), s[1] - 0.5 * HH - lf]], front: false }; }
       case "cheek": return { pts: [s, [X(16), s[1] + 0.05 * HH], [cx + side * (H.a + 2 * u), hc + 0.25 * H.b]], front: false };
       case "thumb": return { pts: [s, [X(20), s[1] + 0.12 * HH], [X(44), s[1] - 0.12 * HH]], front: false, thumb: true };
+      // walk arm swing: hand swings forward/back with opts.sw (-1..1), opposite arms swing opposite
+      // (arm() is called per side, so multiply by side: left and right swing against each other)
+      case "swing": { const sw = (opts.sw || 0) * side; return { pts: [s, [X(4), s[1] + 0.48 * HH], [X(3) + sw * 22 * u, chin + 1.04 * HH - Math.abs(sw) * 8 * u]], front: false }; }
       default: return { pts: [s, [X(4), s[1] + 0.48 * HH], [X(3), chin + 1.04 * HH]], front: false };
     }
   };
@@ -210,6 +224,12 @@ export const romanFront = (p, key, opts = {}) => {
   else if (O.hair) hatOn(p, { hat: "hair", hair: O.hair, jacket: O.tunic }, hp, H, cx, hc, light, seed, facing, false);
   else if (O.helmet && nohelmet) { // bald old head with white side tufts
     for (const s of [-1, 1]) p.ell(cx + s * 0.9 * H.a, hc - 0.1 * H.b, 0.22 * H.a, 0.3 * H.b, "#f4f1ea", 3 * u);
+  }
+  if (O.flatTop) { // Frankenstein flat-top head: straight dark cap across the crown
+    p.poly([[cx - 0.78 * H.a, hc - H.b * 0.55], [cx + 0.78 * H.a, hc - H.b * 0.55], [cx + 0.72 * H.a, hc - H.b * 1.0], [cx - 0.72 * H.a, hc - H.b * 1.0]], O.hair || "#1a1a1a", 2 * u);
+  }
+  if (O.bolts) { // Frankenstein neck bolts: brass studs at the neck sides
+    for (const s of [-1, 1]) { p.ell(cx + s * 0.98 * H.a, chin + 0.05 * HH, 5 * u, 5 * u, "#c9a227", 2 * u); p.dot(cx + s * 0.98 * H.a, chin + 0.05 * HH, 2 * u, "#fff3c4"); }
   }
   if (O.beard) {
     const bd = blobPts(cx + 6 * u * facing, hc + 0.85 * H.b, { a: 0.62 * H.a, b: 0.75 * H.b, nTop: 2.4, nBot: 1.6, egg: -0.35, asym: 0, rot: 0, noise: 0.02, seed: seed + 4 });

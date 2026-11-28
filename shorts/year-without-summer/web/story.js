@@ -88,9 +88,11 @@ const CAMS = {
     { f: 349, pos: [-55.5, 3, 9], look: [-56, 3, 5], fov: 38 },
     { f: 414, pos: [-54.8, 3, 9], look: [-55.5, 3, 5], fov: 38 },
   ],
+  // villa (shot 5): pull back so the house sits in its setting (lawn, lake, trees) instead of filling
+  // the whole frame — was pos (60,7,2), the 10 m villa filled the 11 m frame and there was no context
   villa: [
-    { f: 415, pos: [60, 7, 2], look: [60, 5, -20], fov: 48 },
-    { f: 492, pos: [60, 6.8, 1], look: [60, 5, -20], fov: 47 },
+    { f: 415, pos: [60, 8, 10], look: [60, 4.5, -20], fov: 48 },
+    { f: 492, pos: [60, 7.8, 9], look: [60, 4.5, -20], fov: 47 },
   ],
   // four heads/shoulders through the window gap (x 58..62, y 3..5); figures at z=-21
   window: [
@@ -98,15 +100,17 @@ const CAMS = {
     { f: 599, pos: [60, 4.3, -10.4], look: [60, 4.2, -20], fov: 40 },
   ],
   // steep high angle (not true top-down — cards are vertical billboards and vanish edge-on from above);
-  // low enough (y 7.5, 10 m out, fov 44) that all four figures fit inside the frame
+  // pulled back (was y 7.5, z 30, fov 44) so Percy/Polidori are no longer at the frame edges
   table: [
-    { f: 600, pos: [60, 7.5, 30], look: [60, 3, 19.5], fov: 44 },
-    { f: 744, pos: [60, 7.3, 29.5], look: [60, 3, 19.5], fov: 44 },
+    { f: 600, pos: [60, 7.8, 32], look: [60, 3, 19.5], fov: 46 },
+    { f: 744, pos: [60, 7.6, 31.5], look: [60, 3, 19.5], fov: 46 },
   ],
   // Mary lies along the bed (head west at the pillow, feet east); window with rain behind, north
+  // reframed (was pos (-52,4.2,-25.5) look (-55,2.9,-30.5) fov 42 — the window at x=-52.5 was 2.5 m right of the
+  // look point and out of the narrow frame; the chest and bedside table were at the frame edges too)
   bed: [
-    { f: 745, pos: [-52, 4.2, -25.5], look: [-55, 2.9, -30.5], fov: 42 },
-    { f: 848, pos: [-52.2, 4.1, -25.8], look: [-55, 2.9, -30.5], fov: 42 },
+    { f: 745, pos: [-52, 4.5, -24.5], look: [-55, 3.5, -31], fov: 44 },
+    { f: 848, pos: [-52.2, 4.4, -24.8], look: [-55, 3.5, -31], fov: 44 },
   ],
   // bubble (16,5,20) encloses the scientist + creature table at (16,2,20); camera closer (9 m) so the figures read ~33% of frame height
   dream: [
@@ -117,9 +121,10 @@ const CAMS = {
     { f: 956, pos: [-10, 3.8, 49.5], look: [-10, 3, 45], fov: 40 },
     { f: 1030, pos: [-10, 3.7, 49], look: [-10, 3, 45], fov: 39 },
   ],
+  // slow DELIBERATE pull-out (was pos (0,7,32)→(0,7.5,34), fov 50→51 — a 2 m drift over 68 f, essentially a still)
   closing: [
-    { f: 1031, pos: [0, 7, 32], look: [0, 14, -30], fov: 50 },
-    { f: 1098, pos: [0, 7.5, 34], look: [0, 15, -30], fov: 51 },
+    { f: 1031, pos: [0, 7, 28], look: [0, 14, -30], fov: 46 },
+    { f: 1098, pos: [0, 9, 40], look: [0, 15, -30], fov: 54 },
   ],
 };
 const KICKS = [{ f: BOOM_F, a: 0.05 }];
@@ -134,16 +139,21 @@ export const camAt = (f) => {
   }
   // impact flip-shake on the eruption
   for (const k of KICKS) { const d = f - k.f; if (d >= 0 && d < 7) { const s = (d % 2 ? -1 : 1) * k.a * (1 - d / 7); c.look = [c.look[0], c.look[1] + s * 3, c.look[2] + s * 2]; c.roll = (c.roll || 0) + s * 20; } }
-  // farmer shot: the camera tracks the farmer from the NORTH side (rows are south of him, so shooting
-  // from the south puts stalks between lens and farmer and the keys drift him out of frame) — dynamic, not keyed
+  // farmer shot: the camera tracks the farmer on a DIAGONAL (rebuilt 29 Nov — the old due-north
+  // tracking shot made his sideways walk read as a glide). Camera south-east of him, looking
+  // north-west: he walks left-to-right across the frame and slightly toward the lens, stalks
+  // streaming past behind him. Rows are south of him, so shooting from the north keeps the lens clear.
   if (S.id === 'farmer') {
     const fx = -58 + Math.min(walk(f, 349, 1.1, 0.8).dist, 1.65);
-    c.pos = [fx + 0.8, 4.2, -1.5]; c.look = [fx, 3.1, 5]; c.fov = 38;
+    // steeper down-angle (was y 4.0 -> look 3.0, ~10°): the old near-horizontal view across flat
+    // ground made the ink pass paint a black band on the grazing plane — looking down ~18° keeps
+    // the ground steep in frame and the horizon covered by the hills/trees
+    c.pos = [fx + 2.0, 4.4, -0.5]; c.look = [fx, 2.9, 5]; c.fov = 38; // look AT the farmer (was fx-0.4: he sat left of frame)
   }
-  // white flash on the eruption + short flashes on the two time jumps (1815->1816, ->1818)
+  // white flash on the two time jumps only (1815->1816, ->1818) — the boom flash (f77-82, 0.9)
+  // was a 3-frame whiteout that hid the eruption and made the lava cracks pop in when it ended
   let flash = 0;
-  if (f >= BOOM_F && f < BOOM_F + 6) flash = (1 - (f - BOOM_F) / 6) * 0.9;
-  else if (f >= 247 && f < 251) flash = (1 - (f - 247) / 4) * 0.5;
+  if (f >= 247 && f < 251) flash = (1 - (f - 247) / 4) * 0.5;
   else if (f >= 956 && f < 960) flash = (1 - (f - 956) / 4) * 0.5;
   c.flash = flash;
   return c;
@@ -173,6 +183,7 @@ export const dofAt = (f) => {
 // Plain progress values consumed by worldState() in main.js.
 export const worldAt = (f) => {
   const boom = f < BOOM_F ? 0 : smooth(ramp(f, BOOM_F, BOOM_F + 10)); // 0..1, stays 1 (volcano stays blown apart)
+  const glow = f < BOOM_F ? 0 : smooth(ramp(f, BOOM_F, BOOM_F + 30)); // lava glow builds SLOWLY (30 f) — the squash is sudden, the glow is not (was tied to the 10 f boom ramp and popped in when the flash ended)
   const ashSpread = f < 175 ? 0 : f <= 246 ? smooth(ramp(f, 175, 246)) : 1; // ash cloud grows across shot 2
   const snow = f < 247 ? 0 : f <= 348 ? smooth(ramp(f, 247, 348)) : 1; // snow covers the field across shot 3
   const rainVilla = f >= 415 && f <= 599;
@@ -182,7 +193,11 @@ export const worldAt = (f) => {
   const bookSlide = f < 956 ? 0 : smooth(ramp(f, 956, 971)); // book slides onto the desk at the start of shot 10
   const ashShape = f < 1031 ? 0 : smooth(ramp(f, 1031, 1051)); // creature-shaped ash fades in for the closing shot
   const twitch = f >= TWITCH_F && f < TWITCH_F + 6 ? Math.sin((f - TWITCH_F) / 6 * Math.PI) : 0; // creature hand twitch pulse
-  return { boom, ashSpread, snow, rainVilla, rainBed, fire, dream, bookSlide, ashShape, twitch, helmet: false };
+  // id: worldState() in main.js gates several effects on S.id ('ashsky' sun/flakes, 'bed' candle glow/wall wash,
+  // 'villa' near rain) — worldAt NEVER returned it, so S.id was undefined and every one of those effects was
+  // silently dead (opacity 0 / visible false) while the S.ashSpread/S.rainVilla value-gated effects worked fine.
+  // That is why the ash sun never appeared in any render (byte-identical f185 frames across 5 attempts).
+  return { id: shotAt(f).id, boom, glow, ashSpread, snow, rainVilla, rainBed, fire, dream, bookSlide, ashShape, twitch, helmet: false };
 };
 
 // ---------- actors (2D cards) ----------
@@ -193,61 +208,139 @@ export const actorsAt = (f, T) => {
   const tint = S.light === 'warm' ? '#ffe2c8' : S.light === 'night' ? '#c8d0e8' : S.light === 'dusk' ? '#ffc8a0' : '#ffffff';
   switch (S.id) {
     case 'farmer': {
-      // walks along the rows, stops near the end of the shot, head bows at the failed crops
+      // REBUILD 29 Nov: a real walk. Old walk was 1 step cycle in 45 frames with 30-unit lift,
+      // no bob/sway/arm swing, and the feet were buried under the snow disc (y=2.06 vs sole 2.00).
+      // New: 2 step cycles (1.4 steps/s, 0.79 m stride — a snow trudge), lift 55, body bob,
+      // torso sway, arm swing, feet planted on the snow (y=2.07, blob ground 2.07).
       const w = walk(f, 349, 1.1, 0.8);
       const stopped = f >= 394;
       const x = -58 + Math.min(w.dist, 1.65);
+      const ph = stopped ? 0 : ((f - 349) / 30 * 1.4) % 1; // step phase, 2 cycles over the walk
+      const sw = Math.sin(Math.PI * 2 * ph); // arm swing
       const id = idl(f, 61);
-      out.push(R(T, 'farmer', { seed: 61, L: 'hang', R: stopped ? 'belly' : 'hang', expr: stopped ? 'stern' : 'neutral',
-        headTilt: q((stopped ? 10 : 0) + id.headTilt, 1), bob: id.bob, tilt: id.tilt, blink: blinkAt(f, 61), step: stopped ? 0 : w.phase },
-        [x, DECK, 5], { tint }));
+      // after the stop: a settling dip (not a freeze) + the bow ramps in over 10 frames + a slow head shake
+      const settle = stopped ? 0.02 * Math.exp(-(f - 394) / 8) * Math.cos((f - 394) * 0.5) : 0;
+      const bowIn = stopped ? smooth(ramp(f, 394, 404)) : 0;
+      const shake = stopped ? 3 * Math.sin((f - 394) * 0.25) * (1 - bowIn * 0.5) : 0;
+      out.push(R(T, 'farmer', { seed: 61, walk: !stopped, step: q(ph, 3), lift: 55,
+        L: stopped ? 'belly' : 'swing', R: stopped ? 'belly' : 'swing', sw: q(sw, 2),
+        expr: stopped ? 'stern' : 'neutral',
+        headTilt: q((stopped ? 12 * bowIn : 0) + shake + id.headTilt, 1),
+        bob: q(stopped ? settle : 0.05 * Math.cos(4 * Math.PI * ph) + id.bob, 3),
+        tilt: q(stopped ? 0 : 1.6 * sw + id.tilt, 1), blink: blinkAt(f, 61) },
+        [x, 2.07, 5], { tint, ground: 2.07 }));
       break;
     }
     case 'window': {
-      // four writers at the window, watching the rain — distinct outfits/hair, left to right
-      const cast = [['byron', 71, 58.6, 'squint'], ['percy', 72, 59.5, 'neutral'], ['mary', 73, 60.5, 'tired'], ['polidori', 74, 61.4, 'neutral']];
-      for (const [who, seed, x, expr] of cast) {
+      // four writers at the window, watching the rain — they ACT across the 3.5 s (was four
+      // frozen heads in a black void: no blinks, turns or gestures). Staggered phases:
+      // Byron watches the rain, then turns and gestures at it; Percy leans on the sill, then
+      // thinks; Mary rests her head, then looks up, bored; Polidori fidgets, then touches the glass.
+      const t = f - 493;
+      const byron = t < 35 ? { L: 'hang', R: 'hang', expr: 'squint', headTilt: -4, tilt: 0 }
+        : t < 70 ? { L: 'hang', R: 'point', expr: 'squint', headTilt: 5, tilt: 2 }
+        : { L: 'hang', R: 'hang', expr: 'neutral', headTilt: -6, tilt: -2 };
+      const percy = t < 40 ? { L: 'hang', R: 'hang', expr: 'neutral', headTilt: -6, tilt: 4 }
+        : t < 75 ? { L: 'hang', R: 'cheek', expr: 'neutral', headTilt: 3, tilt: 2 }
+        : { L: 'hang', R: 'hang', expr: 'neutral', headTilt: -8, tilt: 0 };
+      const mary = t < 45 ? { L: 'hang', R: 'cheek', expr: 'tired', headTilt: 8, tilt: 3 }
+        : t < 80 ? { L: 'hang', R: 'hang', expr: 'tired', headTilt: -3, tilt: 0 }
+        : { L: 'hang', R: 'hang', expr: 'tired', headTilt: 5, tilt: 2 };
+      const polidori = t < 30 ? { L: 'hang', R: 'temple', expr: 'nervous', headTilt: -5, tilt: 0 }
+        : t < 65 ? { L: 'hang', R: 'reach', expr: 'nervous', headTilt: 2, tilt: 3, lift: 0.2 }
+        : { L: 'hang', R: 'cheek', expr: 'nervous', headTilt: -4, tilt: 0 };
+      const cast = [['byron', 71, 58.6, byron], ['percy', 72, 59.5, percy], ['mary', 73, 60.5, mary], ['polidori', 74, 61.4, polidori]];
+      for (const [who, seed, x, o] of cast) {
         const id = idl(f, seed);
-        out.push(R(T, who, { seed, expr, headTilt: q(id.headTilt, 1), bob: id.bob, tilt: id.tilt, blink: blinkAt(f, seed) }, [x, DECK, -21], { tint }));
+        out.push(R(T, who, { seed, ...o, lift: o.lift || 0, headTilt: q(o.headTilt + id.headTilt * 0.5, 1), bob: id.bob, tilt: q(o.tilt + id.tilt, 1), blink: blinkAt(f, seed) }, [x, DECK, -21], { tint }));
       }
       break;
     }
     case 'table': {
-      // around the table by the fireplace; Byron raises one finger as he proposes the contest
+      // around the table by the fireplace — the writers ACT across the 4.8 s (was a frozen
+      // tableau: all 'hang', one raised finger, no writing/gestures/turns). Phases are
+      // staggered per writer so the pose changes land as a sequence of actions, not one jump.
+      // Byron proposes (finger up, then points at the group, then leans back to listen);
+      // Percy reaches for a paper, then thinks (hand to chin); Mary writes, then looks up
+      // at Byron, bored/sleepless; Polidori thinks (temple), reaches for his cup, listens.
+      const t = f - 600;
+      const byron = t < 55 ? { L: 'hang', R: 'up', expr: 'grin', headTilt: -4, tilt: 0 }
+        : t < 100 ? { L: 'hang', R: 'point', expr: 'grin', headTilt: 2, tilt: 3 }
+        : { L: 'hang', R: 'hang', expr: 'neutral', headTilt: -6, tilt: -3 };
+      const percy = t < 40 ? { L: 'hang', R: 'hang', expr: 'neutral', headTilt: -8, tilt: 0 }
+        : t < 90 ? { L: 'hang', R: 'reach', expr: 'neutral', headTilt: -4, tilt: 6, lift: 0.3 }
+        : { L: 'hang', R: 'cheek', expr: 'tired', headTilt: 4, tilt: 2 };
+      const mary = t < 80 ? { L: 'hang', R: 'reach', expr: 'neutral', headTilt: 6, tilt: 5, lift: 0.3 }
+        : t < 115 ? { L: 'hang', R: 'hang', expr: 'tired', headTilt: -2, tilt: 0 }
+        : { L: 'hang', R: 'hang', expr: 'tired', headTilt: -5, tilt: -2 };
+      const polidori = t < 50 ? { L: 'hang', R: 'temple', expr: 'nervous', headTilt: -6, tilt: 0 }
+        : t < 100 ? { L: 'hang', R: 'reach', expr: 'nervous', headTilt: 2, tilt: 4, lift: 0.2 }
+        : { L: 'hang', R: 'cheek', expr: 'nervous', headTilt: -4, tilt: 0 };
       const cast = [
-        ['byron', 71, [60, 17.8], { L: 'hang', R: 'up', expr: 'grin', headTilt: -4 }],
-        ['percy', 72, [62.2, 20], { L: 'hang', R: 'hang', expr: 'neutral', headTilt: -8 }],
-        ['mary', 73, [60, 22.2], { L: 'hang', R: 'hang', expr: 'neutral', headTilt: -8 }],
-        ['polidori', 74, [57.8, 20], { L: 'hang', R: 'hang', expr: 'nervous', headTilt: -8 }],
+        ['byron', 71, [59.3, 17.8], byron], // x 59.3 (was 60): the fireplace is centred on x=60, so Byron stood in front of the flames and they read as a crown on his head
+        ['percy', 72, [61.8, 20], percy],      // pulled in from 62.2 — was at the frame's right edge
+        ['mary', 73, [60, 22.2], mary],
+        ['polidori', 74, [58.2, 20], polidori], // pulled in from 57.8 — was half cut off at the left edge
       ];
       for (const [who, seed, [x, z], o] of cast) {
         const id = idl(f, seed);
-        out.push(R(T, who, { seed, ...o, bob: id.bob, tilt: id.tilt, blink: blinkAt(f, seed) }, [x, DECK, z], { tint }));
+        out.push(R(T, who, { seed, ...o, lift: o.lift || 0, headTilt: q(o.headTilt + id.headTilt * 0.5, 1), bob: id.bob, tilt: q(o.tilt + id.tilt, 1), blink: blinkAt(f, seed) }, [x, DECK, z], { tint }));
       }
       break;
     }
     case 'bed': {
       // Mary lies along the bed, head west on the pillow, eyes open; blanket covers her lower half.
       // NOTE: card roll is in RADIANS (drawActors sets mesh.rotation directly) — 80° = 1.4 rad. A bare 80 spins the card ~13 turns and hides her.
+      // BREATHING + RESTLESS TOSS (was frozen, bob 0, tilt 0): she breathes slowly, and at f~790 she tosses —
+      // head turns to the other side, her whole body shifts and rolls a little — then settles and keeps breathing
+      // (the first toss only changed headTilt 14° on a lying card — invisible; the body tilt + position shift is what reads)
       const id = idl(f, 73);
-      out.push(R(T, 'mary', { seed: 73, expr: 'tired', headTilt: q(id.headTilt, 1), bob: 0, tilt: 0, blink: blinkAt(f, 73) },
-        [-53.8, 2.85, -30], { tint, roll: 1.4, blob: false, shadow: false }));
+      const toss = smooth(ramp(f, 790, 800)); // 0 before the toss, 1 after
+      const breathe = 0.03 * Math.sin(f * 0.4);
+      out.push(R(T, 'mary', { seed: 73, expr: 'tired', headTilt: q(6 - toss * 14 + id.headTilt, 1), tilt: q(toss * 6, 1),
+        bob: q(breathe, 3), blink: blinkAt(f, 73) },
+        [-53.8 + toss * 0.15, 2.85 + breathe * 0.5 + toss * 0.03, -30], { tint, roll: 1.4, blob: false, shadow: false }));
       break;
     }
     case 'dream': {
       // scientist leans over the lab table; the creature lies on it, hand twitching
-      const sid = idl(f, 81);
-      out.push(R(T, 'scientist', { seed: 81, L: 'hang', R: 'reach', expr: 'shock', tilt: q(10 + sid.tilt, 1), headTilt: q(-6 + sid.headTilt, 1), bob: sid.bob, blink: blinkAt(f, 81) },
-        [16, DECK, 21.5], { tint }));
+      // TWITCH CHOREOGRAPHY (was: creature frozen, scientist's arm never lowered, only a grey puff):
+      // tw = the 6-frame sine pulse at f919-924 (the jerk); alive = 0->1 over f919-939 (stays alive after)
       const tw = worldAt(f).twitch;
-      out.push(R(T, 'creature', { seed: 82, expr: 'shock', bob: 0, tilt: 0, blink: 0 },
-        [16, 3.0 + tw * 0.08, 20], { tint, roll: 1.4, s: 0.7, blob: false, shadow: false }));
+      const alive = f < TWITCH_F ? 0 : smooth(ramp(f, TWITCH_F, TWITCH_F + 20));
+      const sid = idl(f, 81);
+      // scientist: leans in (tilt 10) -> RECOILS at the twitch (tilt -18, R arm UP) -> leans in further (tilt 20) to look
+      // (was 'shield' for the recoil — shield crosses the arm over the body, invisible at 9 m; 'up' raises the hand clear)
+      const sciTilt = q(10 - tw * 28 + alive * 10, 1);
+      const sciHead = q(-6 + tw * 16 - alive * 6, 1);
+      const sciR = tw > 0.4 && alive < 0.5 ? 'up' : 'reach';
+      out.push(R(T, 'scientist', { seed: 81, L: 'hang', R: sciR, expr: 'shock', tilt: sciTilt, headTilt: sciHead, bob: sid.bob, blink: blinkAt(f, 81) },
+        [16.5, DECK, 21.5], { tint })); // x 16.5 (was 16) — he no longer stands dead-centre in front of the creature
+      // creature: lifeless until the twitch, then the arm JERKS up (reach + lift), the head snaps toward
+      // the scientist, the body lifts — and it STAYS alive (arm half-raised, head turned, breathing)
+      const lift = tw * 1.2 + alive * 0.6; // bigger arm raise (was 0.8/0.4 — a 0.3 m hand lift is invisible at 9 m)
+      out.push(R(T, 'creature', { seed: 82, R: 'reach', lift: q(lift, 2), expr: 'shock',
+        headTilt: q(tw * -12 + alive * -8, 1), tilt: q(tw * 4 + alive * 2, 1),
+        bob: q(alive * 0.02 * Math.sin(f * 0.3), 3), blink: 0 },
+        [16, 3.0 + tw * 0.2 + alive * 0.05, 20], { tint, roll: 1.4, s: 0.9, blob: false, shadow: false })); // s 0.9 (was 0.7 — an unreadable green blob)
       break;
     }
     case 'desk': {
-      // Mary behind the desk, reaching toward the book as it slides on
+      // Mary behind the desk — her hand REACHES for the book as it arrives, and her expression changes
+      // (was: R='reach' + expr 'neutral' the whole shot, arm already out while the book slid in by itself,
+      //  nothing caused it; and she never changed expression)
+      // f956-965: the book slides in; she watches, bored/sleepless (tired), arm down
+      // f965-980: the book arrives; her hand reaches out and touches it, the idea strikes (shock)
+      // f980-1030: her hand rests on the book, she leans in, grinning — she's got the story
       const id = idl(f, 73);
-      out.push(R(T, 'mary', { seed: 73, L: 'hang', R: 'reach', expr: 'neutral', headTilt: q(id.headTilt, 1), bob: id.bob, tilt: id.tilt, blink: blinkAt(f, 73) },
+      const reach = smooth(ramp(f, 965, 980)); // 0 → 1 as her hand goes out
+      // lift is NEGATIVE: 'reach' draws the hand up-right by default (lift>0 raises it); the book is on the desk
+      // BELOW her shoulder, so her hand must go DOWN to touch it. But the book (z=45) sits IN FRONT of her card
+      // (z=43.6), so a hand below the book's top (y 3.24) is hidden behind the book — lift -1.2 buried it.
+      // Lift -0.8 puts her hand just at the book's top edge, visible resting on the cover.
+      const expr = f < 975 ? 'tired' : f < 985 ? 'shock' : 'grin';
+      out.push(R(T, 'mary', { seed: 73, L: 'hang', R: reach > 0.05 ? 'reach' : 'hang', lift: q(reach * -0.8, 2),
+        expr, headTilt: q(id.headTilt + reach * -4, 1), bob: id.bob, tilt: q(id.tilt + reach * 6, 1), blink: blinkAt(f, 73) },
         [-10, DECK, 43.6], { tint }));
       break;
     }
@@ -259,25 +352,37 @@ export const actorsAt = (f, T) => {
 const FX = (key, draw, pos, s, extra = {}) => ({ key, draw, x: pos[0], y: pos[1], z: pos[2], s, blob: false, shadow: false, order: 5, ...extra });
 export const fxAt = (f, T) => {
   const S = shotAt(f), out = [];
-  if (S.id === 'erupt' && f >= BOOM_F) {
-    // dark ash column rising off the blown cone
-    const k = q(clamp((f - BOOM_F) / 45, 0, 0.85), 2);
-    out.push(FX('ash1-' + k, (p) => T.fxDust(p, k, '#3a3430'), [0, 16, -30], 9));
-    out.push(FX('ash2-' + k, (p) => T.fxDust(p, q(Math.max(0, k - 0.15), 2), '#4a423c'), [-4, 18, -30], 7));
-    out.push(FX('ash3-' + k, (p) => T.fxDust(p, q(Math.max(0, k - 0.25), 2), '#2e2826'), [4, 19, -30], 8));
+  if (S.id === 'erupt' && f < BOOM_F) {
+    // pre-eruption smoke: the volcano was already smoking — a slow grey plume rising off the
+    // crater and drifting with the wind, so the opening 2.5 s is not a still image
+    const k = q(0.3 + 0.1 * Math.sin(f * 0.4), 2);
+    const rise = (f % 60) / 60 * 3; // rises 3 m over 2 s, wraps
+    out.push(FX('smoke-' + k + '-' + q(rise, 1), (p) => T.fxDust(p, k, '#8a857e'), [1.5 + Math.sin(f * 0.1) * 2, 20 + rise, -30], 2.5));
+    out.push(FX('smoke2-' + k + '-' + q(rise, 1), (p) => T.fxDust(p, q(k * 0.8, 2), '#9a948c'), [-2 + Math.sin(f * 0.1 + 2) * 2, 21 + ((f + 30) % 60) / 60 * 3, -30], 2));
+  }
+  // (the eruption column itself is now a single ashCloud billboard in main.js — the 3 fxDust
+  // cards read as a flower of overlapping circles at 10 m, and rose out of the frame)
+  if (S.id === 'villa') {
+    // chimney smoke: grey puffs rising off the chimney (63, 12.5, -25) and drifting with the wind
+    const k = q(0.3 + 0.1 * Math.sin(f * 0.4), 2);
+    const rise = (f % 60) / 60 * 2.5;
+    out.push(FX('chimney-' + k + '-' + q(rise, 1), (p) => T.fxDust(p, k, '#9a948c'), [63 + Math.sin(f * 0.1) * 1.5, 12.5 + rise, -25], 2));
+    out.push(FX('chimney2-' + k + '-' + q(rise, 1), (p) => T.fxDust(p, q(k * 0.8, 2), '#8a857e'), [63.5 + Math.sin(f * 0.1 + 2) * 1.5, 13.5 + ((f + 30) % 60) / 60 * 2.5, -25], 1.6));
   }
   if (S.id === 'ashsky') {
     // no FX here: fxDust circles render as soap bubbles at this scale — the ashSky billboard alone carries the shot
   }
   if (S.id === 'table') {
-    // embers rising from the fireplace
+    // embers glowing inside the firebox (was at y 3.4, s 1.2 — it floated ABOVE the firebox
+    // on the fireplace face as an orange flower/cloud; fxDust draws a ring of 7 ellipses)
     const k = q(0.3 + 0.2 * Math.sin(f * 0.5), 2);
-    out.push(FX('ember-' + k, (p) => T.fxDust(p, k, '#e87020'), [60, 3.4, 14.2], 1.2));
+    out.push(FX('ember-' + k, (p) => T.fxDust(p, k, '#e87020'), [60, 2.6, 14.3], 0.6));
   }
   if (S.id === 'dream' && f >= TWITCH_F) {
-    // small puff as the creature's hand twitches
+    // small dust puff as the creature's hand jerks (secondary — the twitch itself is the creature's
+    // arm/head/body movement now, not the puff; was s 0.8, the only visible twitch)
     const k = q(clamp((f - TWITCH_F) / 10, 0, 0.6), 2);
-    out.push(FX('twitch-' + k, (p) => T.fxDust(p, k, '#c8c8c8'), [17.2, 3.2, 20], 0.8));
+    out.push(FX('twitch-' + k, (p) => T.fxDust(p, k, '#c8c8c8'), [15.5, 3.4, 20], 0.5)); // at the creature's raised hand (was x 17.2, beside the candle, disconnected from the creature)
   }
   return out;
 };
