@@ -1,0 +1,9 @@
+node_modules/
+__pycache__/
+*.pyc
+stills/
+out/
+work/
+frames/
+*.log
+.DS_Store

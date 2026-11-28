@@ -1,0 +1,104 @@
+name: render
+
+# Render a cartoon short's frames on GitHub-hosted runners, in parallel shards,
+# then assemble a test MP4 + contact sheet. No secrets, no publishing.
+# Trigger manually: Actions -> render -> Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: "Project directory under shorts/"
+        default: soldier-test
+        required: true
+        type: string
+      frames:
+        description: "Frame range START-END, e.g. 0-29"
+        default: "0-9"
+        required: true
+        type: string
+      shards:
+        description: "Number of parallel render shards"
+        default: "2"
+        required: true
+        type: string
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.shards.outputs.list }}
+    steps:
+      - id: shards
+        run: |
+          python3 -c "import json; print('list=' + json.dumps(list(range(int('${{ inputs.shards }}')))))" >> "$GITHUB_OUTPUT"
+
+  render:
+    needs: setup
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.setup.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install Playwright + Chromium
+        working-directory: shorts/${{ inputs.project }}
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium || npx playwright install chromium
+      - name: Compute shard range
+        id: range
+        run: |
+          START=$(echo "${{ inputs.frames }}" | cut -d- -f1)
+          END=$(echo "${{ inputs.frames }}" | cut -d- -f2)
+          TOTAL=$((END - START + 1))
+          SHARDS=${{ inputs.shards }}
+          SHARD=${{ matrix.shard }}
+          SIZE=$(( (TOTAL + SHARDS - 1) / SHARDS ))
+          S=$(( START + SHARD * SIZE ))
+          E=$(( S + SIZE - 1 ))
+          if [ "$E" -gt "$END" ]; then E=$END; fi
+          echo "range=$S-$E" >> "$GITHUB_OUTPUT"
+          echo "Shard $SHARD renders frames $S-$E"
+      - name: Render frames
+        working-directory: shorts/${{ inputs.project }}
+        run: node render.mjs frames "${{ steps.range.outputs.range }}"
+      - name: Upload frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.shard }}
+          path: shorts/${{ inputs.project }}/frames
+          retention-days: 3
+
+  assemble:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download frame artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          merge-multiple: true
+          path: frames
+      - name: Check ffmpeg
+        run: ffmpeg -version | head -1 || sudo apt-get install -y ffmpeg
+      - name: Build contact sheet + test MP4
+        run: |
+          echo "frame count: $(ls frames/f*.jpg | wc -l)"
+          python3 shorts/${{ inputs.project }}/sheet.py frames sheet.jpg 5
+          ffmpeg -y -framerate 30 -pattern_type glob -i 'frames/f*.jpg' -c:v libx264 -pix_fmt yuv420p test.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height,codec_name -of default=noprint_wrappers=1 test.mp4
+      - name: Upload result
+        uses: actions/upload-artifact@v4
+        with:
+          name: render-result
+          path: |
+            test.mp4
+            sheet.jpg
+          retention-days: 14
