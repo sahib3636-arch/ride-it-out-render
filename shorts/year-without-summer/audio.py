@@ -7,12 +7,14 @@ report the music check as FAIL-on-silence, which is expected for a dry mix.
 
 SFX: synthesised event cues only (boom, whoosh, rain, crackle, ting, sting),
 per the kit's audio.py pattern. No continuous bed, no ducking, no tanh.
-Times are frame-based from work/phrases.json (f/30).
+Times are frame-based from the Zeno voice timings
+(~/workspace/ride-it-out/shorts/year-without-summer/zeno-test/whisper/phrases.json, f/30).
+Supersedes the Kokoro-timed cues (32.10 s, 963 frames).
 """
 import numpy as np, wave
 
 SR = 48000
-DUR = 963 / 30
+DUR = 1099 / 30
 N = int(DUR * SR)
 rng = np.random.default_rng(11)
 
@@ -84,18 +86,18 @@ music = np.zeros(N, np.float32)  # DRY: no bed (see header)
 sfx = np.zeros(N, np.float32)
 F = lambda f: f / 30
 
-place(sfx, rumble(1.6), F(74), 1.0)     # eruption boom on "erupts" (S1, f76-90)
-place(sfx, crash(1.4), F(76), 0.7)      # debris crash
-place(sfx, whoosh(0.8), F(149), 0.5)    # ash spreads across the sky (S2)
-place(sfx, hush(2.0), F(219), 0.8)      # snowfall hush (S3a, "snow falls")
-place(sfx, thunk(70, 0.3), F(326), 0.8) # farmer stops, head bows
-place(sfx, rain(4.8), F(350), 0.55)     # rain over the villa + window shots (f350-492)
-place(sfx, crackle(3.7), F(493), 0.6)   # fireplace crackle under the contest (f493-603)
-place(sfx, rain(3.4), F(604), 0.5)      # rain on the bedroom window (f604-706)
-place(sfx, sting(), F(707), 0.5)        # dream sting (S6b begins)
-place(sfx, ting(), F(775), 0.55)        # creature's hand twitches (f775, on "life.")
-place(sfx, thunk(90, 0.25), F(790), 0.9)# book thuds onto the desk
-place(sfx, sting(), F(868), 0.85)       # closing sting on "A volcano's winter" (S8)
+place(sfx, rumble(1.6), F(77), 1.0)     # eruption boom on "erupts" (S1, f79-103)
+place(sfx, crash(1.4), F(79), 0.7)      # debris crash
+place(sfx, whoosh(0.8), F(175), 0.5)    # ash spreads across the sky (S2)
+place(sfx, hush(2.0), F(247), 0.8)      # snowfall hush (S3a, "snow falls")
+place(sfx, thunk(70, 0.3), F(394), 0.8) # farmer stops, head bows
+place(sfx, rain(6.2), F(415), 0.55)     # rain over the villa + window shots (f415-599)
+place(sfx, crackle(4.9), F(600), 0.6)   # fireplace crackle under the contest (f600-744)
+place(sfx, rain(3.5), F(745), 0.5)      # rain on the bedroom window (f745-848)
+place(sfx, sting(), F(849), 0.5)        # dream sting (S6b begins)
+place(sfx, ting(), F(919), 0.55)        # creature's hand twitches (f919, on "life.")
+place(sfx, thunk(90, 0.25), F(962), 0.9)# book thuds onto the desk
+place(sfx, sting(), F(1031), 0.85)      # closing sting on "A volcano's winter" (S8)
 
 def write_wav(path, x):
     with wave.open(path, "wb") as w:

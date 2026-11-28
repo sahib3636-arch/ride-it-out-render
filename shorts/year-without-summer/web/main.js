@@ -261,7 +261,7 @@ for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) add(tbox(0.1, 0.9, 
 // x=-10 keeps the volcano out of the desk camera's centre (it sat dead behind Mary)
 // backdrop wall behind the desk so the background is a room, not the sea and the volcano
 add(tbox(4, 4, 0.3, 1), M.plaster, -10, 4, 42.5, world);
-const yearPlaqueOnWall = billboard(textPlaque('1818'), 2.5, 0.625, -10, 4.9, 42.7); // on the wall above the desk
+const yearPlaqueOnWall = billboard(textPlaque('1818'), 2.5, 0.625, -10, 4.5, 42.7); // on the wall above the desk (y 4.5: at 4.9 the digits were clipped by the frame top — Zeno stills check)
 add(tbox(2.4, 0.12, 1.2, 1), M.plank, -10, 2.9, 45, world);
 for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) add(tbox(0.12, 0.9, 0.12, 1), M.beam, -10 + sx * 1.05, 2.45, 45 + sz * 0.5, world);
 const bookTex = P.tex(P.bookCover());

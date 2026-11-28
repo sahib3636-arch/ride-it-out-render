@@ -1,29 +1,31 @@
-// Shot plan for "The Year Summer Never Came" — timed to voice.mp3 (32.10 s, 963 frames).
-// Voice: merged Kokoro am_michael+am_adam, speed 1.0 (natural). 78 words, 2.43 wps, 145.8 wpm.
-// Timing: work/phrases.json (Whisper words + silencedetect verification — pauses fall at sentence ends).
-// Sentence times (frames): S1 11-148 "April 1815: Mount Tambora erupts, the largest eruption in recorded history." |
-// S2 169-198 "Ash fills the sky." | S3 218-334 "By June 1816, snow falls in New England and crops fail across Europe." |
-// S4 349-492 "At Lake Geneva, rain traps Lord Byron, Percy Shelley, Mary Shelley and Doctor Polidori indoors." |
-// S5 514-603 "Byron proposes a contest: each writes a ghost story." |
-// S6 628-783 "Mary, eighteen, bored and sleepless, has a waking dream: a young scientist bringing a creature to life." |
-// S7 783-867 "Frankenstein, published 1818." | S8 882-933 "A volcano's winter made the monster." | tail 934-962.
+// Shot plan for "The Year Summer Never Came" — timed to voice.mp3 (36.61 s, 1099 frames).
+// Voice: Gemini TTS, voice Zeno, model gemini-3.8-flash-tts, one take. 78 words, 2.13 wps, 127.8 wpm.
+// DO NOT speed the voice up; the shots are built to the full 36.61 s. (Supersedes the Kokoro-timed
+// plan: 32.10 s, 963 frames. Same 11 shots and geometry — only the frame timing changed.)
+// Timing: zeno-test/whisper/phrases.json (Whisper words on the Zeno VO — pauses fall at sentence ends).
+// Sentence times (frames): S1 0-174 "April 1815: Mount Tambora erupts, the largest eruption in recorded history." |
+// S2 196-227 "Ash fills the sky." | S3 247-388 "By June 1816, snow falls in New England and crops fail across Europe." |
+// S4 415-588 "At Lake Geneva, rain traps Lord Byron, Percy Shelley, Mary Shelley and Doctor Polidori indoors." |
+// S5 612-713 "Byron proposes a contest: each writes a ghost story." |
+// S6 745-927 "Mary, eighteen, bored and sleepless, has a waking dream: a young scientist bringing a creature to life." |
+// S7 956-1009 "Frankenstein, published 1818." | S8 1031-1080 "A volcano's winter made the monster." | tail 1081-1098.
 // NOTE: the table shot uses a steep high angle, not true top-down: cards are vertical billboards and
 // would be edge-on (invisible) from directly above.
 import { idle, blinkAt, q, walk } from './motion.js';
 
-export const FPS = 30, TOTAL = 963, DECK = 2;
+export const FPS = 30, TOTAL = 1099, DECK = 2;
 export const SHOTS = [
-  { id: 'erupt', a: 0, b: 148, light: 'day' },
-  { id: 'ashsky', a: 149, b: 218, light: 'ash' },
-  { id: 'field', a: 219, b: 280, light: 'cold' },
-  { id: 'farmer', a: 281, b: 349, light: 'cold' },
-  { id: 'villa', a: 350, b: 420, light: 'rain' },
-  { id: 'window', a: 421, b: 492, light: 'warm' },
-  { id: 'table', a: 493, b: 603, light: 'warm' },
-  { id: 'bed', a: 604, b: 706, light: 'night' },
-  { id: 'dream', a: 707, b: 783, light: 'dream' },
-  { id: 'desk', a: 784, b: 867, light: 'warm' },
-  { id: 'closing', a: 868, b: 962, light: 'dusk' },
+  { id: 'erupt', a: 0, b: 174, light: 'day' },
+  { id: 'ashsky', a: 175, b: 246, light: 'ash' },
+  { id: 'field', a: 247, b: 348, light: 'cold' },
+  { id: 'farmer', a: 349, b: 414, light: 'cold' },
+  { id: 'villa', a: 415, b: 492, light: 'rain' },
+  { id: 'window', a: 493, b: 599, light: 'warm' },
+  { id: 'table', a: 600, b: 744, light: 'warm' },
+  { id: 'bed', a: 745, b: 848, light: 'night' },
+  { id: 'dream', a: 849, b: 955, light: 'dream' },
+  { id: 'desk', a: 956, b: 1030, light: 'warm' },
+  { id: 'closing', a: 1031, b: 1098, light: 'dusk' },
 ];
 export const shotAt = (f) => SHOTS.find((s) => f >= s.a && f <= s.b) || SHOTS[SHOTS.length - 1];
 
@@ -34,8 +36,8 @@ const lerp3 = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
 const ramp = (f, a, b) => clamp((f - a) / (b - a));
 const idl = (f, seed) => { const o = idle(f, seed); return { bob: q(o.bob, 3), tilt: q(o.tilt, 1), headTilt: q(o.headTilt, 1) }; };
 
-// "erupts" starts f76 (word 2.54-3.02s) — boom 2 frames before the word; "life." starts f777 — twitch 2 frames before
-export const BOOM_F = 74, TWITCH_F = 775;
+// "erupts" starts f79 (word 2.62-3.44s) — boom 2 frames before the word; "life." starts f921 — twitch 2 frames before
+export const BOOM_F = 77, TWITCH_F = 919;
 
 // ---------- lights ----------
 export const LIGHTS = {
@@ -70,54 +72,54 @@ export const lightFor = (S, f) => {
 const CAMS = {
   erupt: [
     { f: 0, pos: [0, 7, 32], look: [0, 12, -30], fov: 50 },
-    { f: 148, pos: [0, 7.5, 30], look: [0, 12.2, -30], fov: 48 },
+    { f: 174, pos: [0, 7.5, 30], look: [0, 12.2, -30], fov: 48 },
   ],
   // looking up at the ash sky: the ash billboard sits at (0,58,-48)
   ashsky: [
-    { f: 149, pos: [0, 4, 14], look: [0, 40, -40], fov: 48 },
-    { f: 218, pos: [0, 4.5, 14], look: [0, 48, -42], fov: 46 },
+    { f: 175, pos: [0, 4, 14], look: [0, 40, -40], fov: 48 },
+    { f: 246, pos: [0, 4.5, 14], look: [0, 48, -42], fov: 46 },
   ],
   // close-up on the corn stalks at the field's south edge (camera back at z=13 so no stalk sits on the lens)
   field: [
-    { f: 219, pos: [-55, 3.6, 13], look: [-55, 2.9, 5], fov: 45 },
-    { f: 280, pos: [-55, 3.5, 12.5], look: [-55, 2.9, 5], fov: 44 },
+    { f: 247, pos: [-55, 3.6, 13], look: [-55, 2.9, 5], fov: 45 },
+    { f: 348, pos: [-55, 3.5, 12.5], look: [-55, 2.9, 5], fov: 44 },
   ],
   farmer: [
-    { f: 281, pos: [-55.5, 3, 9], look: [-56, 3, 5], fov: 38 },
-    { f: 349, pos: [-54.8, 3, 9], look: [-55.5, 3, 5], fov: 38 },
+    { f: 349, pos: [-55.5, 3, 9], look: [-56, 3, 5], fov: 38 },
+    { f: 414, pos: [-54.8, 3, 9], look: [-55.5, 3, 5], fov: 38 },
   ],
   villa: [
-    { f: 350, pos: [60, 7, 2], look: [60, 5, -20], fov: 48 },
-    { f: 420, pos: [60, 6.8, 1], look: [60, 5, -20], fov: 47 },
+    { f: 415, pos: [60, 7, 2], look: [60, 5, -20], fov: 48 },
+    { f: 492, pos: [60, 6.8, 1], look: [60, 5, -20], fov: 47 },
   ],
   // four heads/shoulders through the window gap (x 58..62, y 3..5); figures at z=-21
   window: [
-    { f: 421, pos: [60, 4.3, -10], look: [60, 4.2, -20], fov: 40 },
-    { f: 492, pos: [60, 4.3, -10.4], look: [60, 4.2, -20], fov: 40 },
+    { f: 493, pos: [60, 4.3, -10], look: [60, 4.2, -20], fov: 40 },
+    { f: 599, pos: [60, 4.3, -10.4], look: [60, 4.2, -20], fov: 40 },
   ],
   // steep high angle (not true top-down — cards are vertical billboards and vanish edge-on from above);
   // low enough (y 7.5, 10 m out, fov 44) that all four figures fit inside the frame
   table: [
-    { f: 493, pos: [60, 7.5, 30], look: [60, 3, 19.5], fov: 44 },
-    { f: 603, pos: [60, 7.3, 29.5], look: [60, 3, 19.5], fov: 44 },
+    { f: 600, pos: [60, 7.5, 30], look: [60, 3, 19.5], fov: 44 },
+    { f: 744, pos: [60, 7.3, 29.5], look: [60, 3, 19.5], fov: 44 },
   ],
   // Mary lies along the bed (head west at the pillow, feet east); window with rain behind, north
   bed: [
-    { f: 604, pos: [-52, 4.2, -25.5], look: [-55, 2.9, -30.5], fov: 42 },
-    { f: 706, pos: [-52.2, 4.1, -25.8], look: [-55, 2.9, -30.5], fov: 42 },
+    { f: 745, pos: [-52, 4.2, -25.5], look: [-55, 2.9, -30.5], fov: 42 },
+    { f: 848, pos: [-52.2, 4.1, -25.8], look: [-55, 2.9, -30.5], fov: 42 },
   ],
   // bubble (16,5,20) encloses the scientist + creature table at (16,2,20); camera closer (9 m) so the figures read ~33% of frame height
   dream: [
-    { f: 707, pos: [16, 4.8, 29], look: [16, 4.2, 20], fov: 44 },
-    { f: 783, pos: [16, 4.9, 28.5], look: [16, 4.2, 20], fov: 44 },
+    { f: 849, pos: [16, 4.8, 29], look: [16, 4.2, 20], fov: 44 },
+    { f: 955, pos: [16, 4.9, 28.5], look: [16, 4.2, 20], fov: 44 },
   ],
   desk: [
-    { f: 784, pos: [-10, 3.8, 49.5], look: [-10, 3, 45], fov: 40 },
-    { f: 867, pos: [-10, 3.7, 49], look: [-10, 3, 45], fov: 39 },
+    { f: 956, pos: [-10, 3.8, 49.5], look: [-10, 3, 45], fov: 40 },
+    { f: 1030, pos: [-10, 3.7, 49], look: [-10, 3, 45], fov: 39 },
   ],
   closing: [
-    { f: 868, pos: [0, 7, 32], look: [0, 14, -30], fov: 50 },
-    { f: 962, pos: [0, 7.5, 34], look: [0, 15, -30], fov: 51 },
+    { f: 1031, pos: [0, 7, 32], look: [0, 14, -30], fov: 50 },
+    { f: 1098, pos: [0, 7.5, 34], look: [0, 15, -30], fov: 51 },
   ],
 };
 const KICKS = [{ f: BOOM_F, a: 0.05 }];
@@ -135,14 +137,14 @@ export const camAt = (f) => {
   // farmer shot: the camera tracks the farmer from the NORTH side (rows are south of him, so shooting
   // from the south puts stalks between lens and farmer and the keys drift him out of frame) — dynamic, not keyed
   if (S.id === 'farmer') {
-    const fx = -58 + Math.min(walk(f, 281, 1.1, 0.8).dist, 1.65);
+    const fx = -58 + Math.min(walk(f, 349, 1.1, 0.8).dist, 1.65);
     c.pos = [fx + 0.8, 4.2, -1.5]; c.look = [fx, 3.1, 5]; c.fov = 38;
   }
   // white flash on the eruption + short flashes on the two time jumps (1815->1816, ->1818)
   let flash = 0;
   if (f >= BOOM_F && f < BOOM_F + 6) flash = (1 - (f - BOOM_F) / 6) * 0.9;
-  else if (f >= 219 && f < 223) flash = (1 - (f - 219) / 4) * 0.5;
-  else if (f >= 784 && f < 788) flash = (1 - (f - 784) / 4) * 0.5;
+  else if (f >= 247 && f < 251) flash = (1 - (f - 247) / 4) * 0.5;
+  else if (f >= 956 && f < 960) flash = (1 - (f - 956) / 4) * 0.5;
   c.flash = flash;
   return c;
 };
@@ -171,14 +173,14 @@ export const dofAt = (f) => {
 // Plain progress values consumed by worldState() in main.js.
 export const worldAt = (f) => {
   const boom = f < BOOM_F ? 0 : smooth(ramp(f, BOOM_F, BOOM_F + 10)); // 0..1, stays 1 (volcano stays blown apart)
-  const ashSpread = f < 149 ? 0 : f <= 218 ? smooth(ramp(f, 149, 218)) : 1; // ash cloud grows across shot 2
-  const snow = f < 219 ? 0 : f <= 280 ? smooth(ramp(f, 219, 280)) : 1; // snow covers the field across shot 3
-  const rainVilla = f >= 350 && f <= 492;
-  const rainBed = f >= 604 && f <= 706;
-  const fire = f >= 493 && f <= 603 ? 1 : 0;
-  const dream = f >= 707 && f <= 783 ? 1 : 0;
-  const bookSlide = f < 784 ? 0 : smooth(ramp(f, 784, 799)); // book slides onto the desk at the start of shot 10
-  const ashShape = f < 868 ? 0 : smooth(ramp(f, 868, 888)); // creature-shaped ash fades in for the closing shot
+  const ashSpread = f < 175 ? 0 : f <= 246 ? smooth(ramp(f, 175, 246)) : 1; // ash cloud grows across shot 2
+  const snow = f < 247 ? 0 : f <= 348 ? smooth(ramp(f, 247, 348)) : 1; // snow covers the field across shot 3
+  const rainVilla = f >= 415 && f <= 599;
+  const rainBed = f >= 745 && f <= 848;
+  const fire = f >= 600 && f <= 744 ? 1 : 0;
+  const dream = f >= 849 && f <= 955 ? 1 : 0;
+  const bookSlide = f < 956 ? 0 : smooth(ramp(f, 956, 971)); // book slides onto the desk at the start of shot 10
+  const ashShape = f < 1031 ? 0 : smooth(ramp(f, 1031, 1051)); // creature-shaped ash fades in for the closing shot
   const twitch = f >= TWITCH_F && f < TWITCH_F + 6 ? Math.sin((f - TWITCH_F) / 6 * Math.PI) : 0; // creature hand twitch pulse
   return { boom, ashSpread, snow, rainVilla, rainBed, fire, dream, bookSlide, ashShape, twitch, helmet: false };
 };
@@ -192,8 +194,8 @@ export const actorsAt = (f, T) => {
   switch (S.id) {
     case 'farmer': {
       // walks along the rows, stops near the end of the shot, head bows at the failed crops
-      const w = walk(f, 281, 1.1, 0.8);
-      const stopped = f >= 326;
+      const w = walk(f, 349, 1.1, 0.8);
+      const stopped = f >= 394;
       const x = -58 + Math.min(w.dist, 1.65);
       const id = idl(f, 61);
       out.push(R(T, 'farmer', { seed: 61, L: 'hang', R: stopped ? 'belly' : 'hang', expr: stopped ? 'stern' : 'neutral',
