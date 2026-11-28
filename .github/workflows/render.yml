@@ -88,6 +88,8 @@ jobs:
           path: frames
       - name: Check ffmpeg
         run: ffmpeg -version | head -1 || sudo apt-get install -y ffmpeg
+      - name: Install Pillow (for sheet.py)
+        run: python3 -m pip install --break-system-externally-managed pillow
       - name: Build contact sheet + test MP4
         run: |
           echo "frame count: $(ls frames/f*.jpg | wc -l)"
