@@ -333,11 +333,16 @@ export const actorsAt = (f, T) => {
       // inside/behind the tabletop slab and the table's front edge cut it in half. Raised to 3.3: the torso's
       // lowest point now rests just on the tabletop (2.96 + ~0.3), so the full body — head, torso, legs, feet —
       // sits visibly ON the table above the tabletop line instead of sinking into it.
+      // V4 (29 Nov, user: "Frankenstein is flying above the table!"): 3.3 overshot — the body hovered with a
+      // visible gap under it. Lowered to 3.15: between the sinking 3.0 and the floating 3.3; the torso's
+      // lowest point must visibly touch the tabletop, no gap, no sinking.
+      // V4b: 3.15 closed most of the gap (torso's lowest point + lower foot touch the tabletop) but a thin
+      // sliver of background still showed under the torso's middle. Lowered to 3.10 — one 0.05 step.
       const lift = tw * 1.2 + alive * 0.6; // bigger arm raise (was 0.8/0.4 — a 0.3 m hand lift is invisible at 9 m)
       out.push(R(T, 'creature', { seed: 82, R: 'reach', lift: q(lift, 2), expr: 'shock',
         headTilt: q(tw * -12 + alive * -8, 1), tilt: q(tw * 4 + alive * 2, 1),
         bob: q(alive * 0.02 * Math.sin(f * 0.3), 3), blink: 0 },
-        [16, 3.3 + tw * 0.2 + alive * 0.05, 20], { tint, roll: 1.4, s: 0.9, blob: false, shadow: false })); // s 0.9 (was 0.7 — an unreadable green blob)
+        [16, 3.10 + tw * 0.2 + alive * 0.05, 20], { tint, roll: 1.4, s: 0.9, blob: false, shadow: false })); // s 0.9 (was 0.7 — an unreadable green blob)
       break;
     }
     case 'desk': {
@@ -397,7 +402,7 @@ export const fxAt = (f, T) => {
     // small dust puff as the creature's hand jerks (secondary — the twitch itself is the creature's
     // arm/head/body movement now, not the puff; was s 0.8, the only visible twitch)
     const k = q(clamp((f - TWITCH_F) / 10, 0, 0.6), 2);
-    out.push(FX('twitch-' + k, (p) => T.fxDust(p, k, '#c8c8c8'), [15.5, 3.7, 20], 0.5)); // at the creature's raised hand (was x 17.2, beside the candle, disconnected from the creature; y 3.7, was 3.4 — the creature was raised 0.3 so its body clears the tabletop, and the hand rises with it)
+    out.push(FX('twitch-' + k, (p) => T.fxDust(p, k, '#c8c8c8'), [15.5, 3.50, 20], 0.5)); // at the creature's raised hand (was x 17.2, beside the candle, disconnected from the creature; y 3.50, was 3.7 — lowered with the creature, 3.3 → 3.10, so it stays at the raised hand)
   }
   return out;
 };
