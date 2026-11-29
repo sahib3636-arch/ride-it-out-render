@@ -563,7 +563,7 @@ add(tbox(0.4, 6, 10, 1), M.plaster, -47, 5, -29, world);
 add(tbox(2.4, 0.5, 1.3, 1), M.plank, -55, 2.25, -30, world);            // bed frame
 add(tbox(2.3, 0.25, 1.2, 1), toon({ color: '#e8e2d2' }), -55, 2.6, -30, world); // mattress
 add(tbox(0.5, 0.2, 0.9, 1), toon({ color: '#f4f6fa' }), -56, 2.75, -30, world); // pillow
-add(tbox(1.3, 0.18, 1.15, 1), toon({ color: '#7a4a8a' }), -54.4, 2.75, -30, world); // blanket over the lower half
+add(tbox(1.6, 0.03, 1.15, 1), toon({ color: '#7a4a8a' }), -55.1, 2.74, -30, world); // blanket FLAT on the mattress under her (was a 1.3x0.18x1.15 box at y 2.75, top 2.84 — a solid purple wall the same colour as her dress: it merged with her torso and hid her lower half, so she read as sinking into the bed. Now a thin layer she lies ON, top 2.755, her torso's lowest point ~2.80 clears it)
 // bedside table with a lit candle (warm light in the dark room) + a rug + a chest at the foot of the bed
 add(tbox(0.7, 0.7, 0.7, 1), M.plank, -53, 2.35, -28, world);
 add(new THREE.CylinderGeometry(0.06, 0.06, 0.25, 10), toon({ color: '#f2ead8' }), -53, 2.8, -28, world, { cast: false });

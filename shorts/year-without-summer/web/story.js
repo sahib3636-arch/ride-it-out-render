@@ -108,9 +108,12 @@ const CAMS = {
   // Mary lies along the bed (head west at the pillow, feet east); window with rain behind, north
   // reframed (was pos (-52,4.2,-25.5) look (-55,2.9,-30.5) fov 42 — the window at x=-52.5 was 2.5 m right of the
   // look point and out of the narrow frame; the chest and bedside table were at the frame edges too)
+  // fov 48 (was 44): Mary moved west to -54.4 so her feet land on the mattress, and that put her head
+  // at the left frame edge (clipped in fix-bed8) — widening the frame 10% brings her head fully in with
+  // margin, and the window's right edge too, without moving the camera or the set
   bed: [
-    { f: 745, pos: [-52, 4.5, -24.5], look: [-55, 3.5, -31], fov: 44 },
-    { f: 848, pos: [-52.2, 4.4, -24.8], look: [-55, 3.5, -31], fov: 44 },
+    { f: 745, pos: [-52, 4.5, -24.5], look: [-55, 3.5, -31], fov: 48 },
+    { f: 848, pos: [-52.2, 4.4, -24.8], look: [-55, 3.5, -31], fov: 48 },
   ],
   // bubble (16,5,20) encloses the scientist + creature table at (16,2,20); camera closer (9 m) so the figures read ~33% of frame height
   dream: [
@@ -294,12 +297,18 @@ export const actorsAt = (f, T) => {
       // BREATHING + RESTLESS TOSS (was frozen, bob 0, tilt 0): she breathes slowly, and at f~790 she tosses —
       // head turns to the other side, her whole body shifts and rolls a little — then settles and keeps breathing
       // (the first toss only changed headTilt 14° on a lying card — invisible; the body tilt + position shift is what reads)
+      // WHOLE BODY ON THE BED (29 Nov, user verdict on the rebuild): she was half disappearing into the bed —
+      // her feet sat exactly at the mattress's east edge (x -53.8 = mattress end) so her legs ran out of frame and
+      // her feet dangled below the mattress top, and the 3D blanket box (same purple as her dress) merged with
+      // her torso and hid her lower half. Now: feet point moved west to -54.4 (feet land 0.55 m inside the
+      // mattress east edge and in frame; head stays on the pillow), and the blanket is a FLAT layer on the
+      // mattress under her (main.js), not a box she sinks into.
       const id = idl(f, 73);
       const toss = smooth(ramp(f, 790, 800)); // 0 before the toss, 1 after
       const breathe = 0.03 * Math.sin(f * 0.4);
       out.push(R(T, 'mary', { seed: 73, expr: 'tired', headTilt: q(6 - toss * 14 + id.headTilt, 1), tilt: q(toss * 6, 1),
         bob: q(breathe, 3), blink: blinkAt(f, 73) },
-        [-53.8 + toss * 0.15, 2.85 + breathe * 0.5 + toss * 0.03, -30], { tint, roll: 1.4, blob: false, shadow: false }));
+        [-54.4 + toss * 0.15, 2.85 + breathe * 0.5 + toss * 0.03, -30], { tint, roll: 1.4, blob: false, shadow: false }));
       break;
     }
     case 'dream': {
@@ -318,11 +327,17 @@ export const actorsAt = (f, T) => {
         [16.5, DECK, 21.5], { tint })); // x 16.5 (was 16) — he no longer stands dead-centre in front of the creature
       // creature: lifeless until the twitch, then the arm JERKS up (reach + lift), the head snaps toward
       // the scientist, the body lifts — and it STAYS alive (arm half-raised, head turned, breathing)
+      // WHOLE BODY ON THE TABLE (29 Nov, user verdict on the rebuild): the creature was half hidden behind
+      // the table's front face — its card centre sat at y 3.0, only 0.04 above the tabletop (2.96), so the
+      // torso's lower half (its vertical extent is ~0.3 m either side of the centre after the 80° roll) sat
+      // inside/behind the tabletop slab and the table's front edge cut it in half. Raised to 3.3: the torso's
+      // lowest point now rests just on the tabletop (2.96 + ~0.3), so the full body — head, torso, legs, feet —
+      // sits visibly ON the table above the tabletop line instead of sinking into it.
       const lift = tw * 1.2 + alive * 0.6; // bigger arm raise (was 0.8/0.4 — a 0.3 m hand lift is invisible at 9 m)
       out.push(R(T, 'creature', { seed: 82, R: 'reach', lift: q(lift, 2), expr: 'shock',
         headTilt: q(tw * -12 + alive * -8, 1), tilt: q(tw * 4 + alive * 2, 1),
         bob: q(alive * 0.02 * Math.sin(f * 0.3), 3), blink: 0 },
-        [16, 3.0 + tw * 0.2 + alive * 0.05, 20], { tint, roll: 1.4, s: 0.9, blob: false, shadow: false })); // s 0.9 (was 0.7 — an unreadable green blob)
+        [16, 3.3 + tw * 0.2 + alive * 0.05, 20], { tint, roll: 1.4, s: 0.9, blob: false, shadow: false })); // s 0.9 (was 0.7 — an unreadable green blob)
       break;
     }
     case 'desk': {
@@ -382,7 +397,7 @@ export const fxAt = (f, T) => {
     // small dust puff as the creature's hand jerks (secondary — the twitch itself is the creature's
     // arm/head/body movement now, not the puff; was s 0.8, the only visible twitch)
     const k = q(clamp((f - TWITCH_F) / 10, 0, 0.6), 2);
-    out.push(FX('twitch-' + k, (p) => T.fxDust(p, k, '#c8c8c8'), [15.5, 3.4, 20], 0.5)); // at the creature's raised hand (was x 17.2, beside the candle, disconnected from the creature)
+    out.push(FX('twitch-' + k, (p) => T.fxDust(p, k, '#c8c8c8'), [15.5, 3.7, 20], 0.5)); // at the creature's raised hand (was x 17.2, beside the candle, disconnected from the creature; y 3.7, was 3.4 — the creature was raised 0.3 so its body clears the tabletop, and the hand rises with it)
   }
   return out;
 };
