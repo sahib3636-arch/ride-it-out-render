@@ -77,6 +77,12 @@ export const lightFor = (S, f) => {
   // the feet close-up: the sun sinks across the shot (el 32 -> 18) so her shadow
   // lengthens on the cobbles while her feet keep moving
   if (S.id === 'feet') L.el = lerp(32, 18, smooth(ramp(f, 160, 233)));
+  // QC FIX (3 Dec 2026): candlelight breathing / cloud drift — a slow global
+  // brightness sway so the two frozen shots never sit still. Small (±3% of the
+  // hemisphere light in the chronicle room, ±2% in the doctors room) so it reads
+  // as candlelight / passing cloud, not a pulse.
+  if (S.id === 'chronicle') L.hemi = 1.0 + 0.03 * Math.sin(f * 0.35 + 1);
+  else if (S.id === 'doctors') L.hemi = 1.25 + 0.03 * Math.sin(f * 0.11 + 0.5);
   return L;
 };
 
@@ -195,6 +201,27 @@ export const camAt = (f) => {
     const t = smooth((f - K[i].f) / (K[i + 1].f - K[i].f)), a = K[i], b = K[i + 1];
     c = { pos: lerp3(a.pos, b.pos, t), look: lerp3(a.look, b.look, t), fov: lerp(a.fov, b.fov, t), roll: lerp(a.roll || 0, b.roll || 0, t) };
   }
+  // QC FIX (3 Dec 2026): the chronicle + doctors shots froze (freezedetect found
+  // 3 windows >=0.5 s) because the smootherstep drift above has ~zero velocity at
+  // the shot starts and the shots have no other motion. Add a LINEAR drift (constant
+  // velocity from frame 0 of the shot) plus a slow vertical sway, so the image never
+  // stops moving. The moves are framing-safe: NO push-in (the book text / the
+  // physicians + window already sit at the frame edges — a zoom would cut them),
+  // only a lateral arc + vertical drift + a small look drift. The LINEAR vertical
+  // look drift is the main carrier (a sine sway alone has ~zero velocity at its
+  // turning points — round 1 still dipped to 0.68 in f492-496 where the sway
+  // peaked), so the sway is kept small and the linear drift does the work.
+  if (S.id === 'chronicle') {
+    const u = clamp((f - 313) / 72);
+    c.pos = [c.pos[0] + 0.2 * u, c.pos[1] - 0.2 * u + 0.06 * Math.sin((f - 313) * 0.09), c.pos[2] - 0.1 * u];
+    c.look = [c.look[0] + 0.05 * u, c.look[1] - 0.22 * u, c.look[2]];
+    c.fov -= 0.3 * u;
+  } else if (S.id === 'doctors') {
+    const u = clamp((f - 386) / 121);
+    c.pos = [c.pos[0] + 0.05 * u, c.pos[1] - 0.15 * u + 0.08 * Math.sin((f - 386) * 0.07), c.pos[2] - 0.25 * u];
+    c.look = [c.look[0] + 0.05 * u, c.look[1] - 0.35 * u, c.look[2]];
+    c.fov -= 0.5 * u;
+  }
   // impact kick: the kicker sting on "problem." (f905)
   const kicks = [{ f: STING_F, a: 0.03 }];
   for (const k of kicks) { const d = f - k.f; if (d >= 0 && d < 7) { const s = (d % 2 ? -1 : 1) * k.a * (1 - d / 7); c.look = [c.look[0], c.look[1] + s * 3, c.look[2] + s * 2]; c.roll = (c.roll || 0) + s * 20; } }
@@ -247,8 +274,17 @@ export const worldAt = (f) => {
   const approachK = smooth(ramp(f, 70, 105));
   const womanX = lerp(-1.5, 0, approachK), womanZ = lerp(1.5, 0, approachK);
   const dancing = f >= 105;
-  // the candle on the chronicle desk flickers
-  const candleK = 0.8 + 0.2 * Math.sin(f * 0.5) * Math.sin(f * 0.13 + 1);
+  // the candle on the chronicle desk flickers — fast and multi-frequency, so its
+  // derivative is never ~0 for long (QC FIX: the old single-sine flicker had
+  // near-stationary beats and the flame sat at the frame edge, mostly out of frame)
+  const candleK = 0.8 + 0.15 * Math.sin(f * 0.35) + 0.1 * Math.sin(f * 0.83 + 1.3);
+  // the chronicler draws a fresh tally mark across the chronicle shot (LINEAR, so
+  // the quill never stops moving — QC FIX, see the writeStroke in main.js)
+  const writeK = ramp(f, 313, 385);
+  // the patient breathes under the blanket (period ~90 f) and the window sunlight
+  // shimmers (period ~57 f) — QC FIX: the doctors room sat still between gestures
+  const breathK = 0.5 + 0.5 * Math.sin(f * 0.07 + 1);
+  const winK = 0.5 + 0.5 * Math.sin(f * 0.11 + 0.5);
   // the carpenters hammer: two hammers alternating, ~2 strikes per second
   const hammerK = Math.sin(f * 0.42);
   // the musicians play: a beat every ~15 frames; the drumsticks and the fiddle bow
@@ -264,7 +300,7 @@ export const worldAt = (f) => {
   const scratchK = Math.sin(f * 0.6);
   // id: worldState() in main.js gates several effects on S.id — worldAt MUST return it (YWS bug:
   // worldAt never returned id, so every S.id gate was dead while value-gated effects worked fine).
-  return { id: shotAt(f).id, womanX, womanZ, approachK, dancing, candleK, hammerK, beat, plankK, hillWalk, pageFlip, scratchK, helmet: false };
+  return { id: shotAt(f).id, womanX, womanZ, approachK, dancing, candleK, writeK, breathK, winK, hammerK, beat, plankK, hillWalk, pageFlip, scratchK, helmet: false };
 };
 
 // ---------- actors (2D cards) ----------
@@ -374,19 +410,39 @@ export const actorsAt = (f, T) => {
       // two robed physicians beside the bed; the patient lies in bed, flushed and
       // exhausted, head on the propped pillow. One physician points at the bright
       // window on "blamed overheated blood" (f433-467).
+      // QC FIX (3 Dec 2026): this shot froze at its start (f386-402) and mid-shot
+      // (f480-496) — the arm rose only at f433 and otherwise the room sat still.
+      // Now the pointer steps toward the window and raises his arm from f386, both
+      // physicians keep shifting their weight, the patient breathes and stirs, and
+      // the west physician thinks (hand to cheek) in f484+.
       // the pointer stands on the EAST side and points with his RIGHT arm (image
       // right = east, toward the bright window on the north wall). Round E: he moved
       // west to x 0.6 (round D's x 1.0 left the pointing hand cut at the right edge)
       // and the window moved west to x 1.7 in main.js so it is fully in frame.
       const id = idl(f, 51);
-      const pointK = smooth(ramp(f, 433, 445));
-      out.push(R(T, 'physician', { seed: 51, L: 'hang', R: pointK > 0.5 ? 'point' : 'hang', expr: 'stern',
-        headTilt: q(id.headTilt, 1), bob: id.bob, tilt: q(id.tilt, 1), blink: blinkAt(f, 51) },
-        [0.6, DECK, 58.5], { tint, yaw: -0.5 }));
+      // the pointer takes ONE slow step toward the window (0.25 m, f386-430) while he
+      // raises his arm: hang -> lift -> up -> point, so the arm is up by f408 and the
+      // raise spans the old freeze window. The step phase is half the step progress
+      // (0.25 m at stride 0.25 m = half a walk cycle), so the legs plant exactly as
+      // the step ends and never walk in place afterwards.
+      const stepK = ramp(f, 386, 430);
+      const raiseK = ramp(f, 386, 408);
+      let rArm = 'hang';
+      if (f >= 394 && f < 401) rArm = 'lift';
+      else if (f >= 401 && f < 408) rArm = 'up';
+      else if (f >= 408) rArm = 'point';
+      out.push(R(T, 'physician', { seed: 51, walk: true, step: q(0.5 * stepK, 3), L: 'hang', R: rArm, expr: 'stern',
+        headTilt: q(id.headTilt, 1), bob: q(0.04 * Math.cos(4 * Math.PI * 0.5 * stepK) + id.bob, 3),
+        tilt: q(id.tilt + 3 * raiseK, 1), blink: Math.max(blinkAt(f, 51), (f >= 388 && f < 392) ? 1 : 0) },
+        [0.6 + 0.25 * stepK + 0.03 * Math.sin(f * 0.09 + 1), DECK, 58.5], { tint, yaw: -0.5 }));
       const id2 = idl(f, 52);
-      out.push(R(T, 'physician', { seed: 52, L: 'hang', R: 'belly', expr: 'stern',
-        headTilt: q(id2.headTilt, 1), bob: id2.bob, tilt: q(id2.tilt, 1), blink: blinkAt(f, 52) },
-        [-1.2, DECK, 58.5], { tint, yaw: 0.5 }));
+      // the west physician takes one slow step toward the bed (0.2 m, f386-425) and
+      // turns to watch the patient; late in the shot he thinks, hand to his cheek.
+      const westK = ramp(f, 386, 425);
+      out.push(R(T, 'physician', { seed: 52, walk: true, step: q(0.5 * westK, 3), L: 'hang', R: f >= 484 ? 'cheek' : 'belly', expr: 'stern',
+        headTilt: q(id2.headTilt, 1), bob: q(0.04 * Math.cos(4 * Math.PI * 0.5 * westK) + id2.bob, 3),
+        tilt: q(id2.tilt, 1), blink: Math.max(blinkAt(f, 52), (f >= 490 && f < 494) ? 1 : 0) },
+        [-1.2 + 0.2 * westK + 0.03 * Math.sin(f * 0.09 + 3), DECK, 58.5], { tint, yaw: 0.5 - 0.15 * westK }));
       // the patient LYING in bed (round E: she stood upright behind the bed and the
       // red bed read as a podium). The card is scaled to 0.62 and sunk so only her
       // head and upper shoulders show above the blanket mound — head centre y ~3.45,
@@ -395,9 +451,13 @@ export const actorsAt = (f, T) => {
       // red flushed face visible. The card's lower half is hidden inside the bed
       // frame and the blanket mound.
       const id3 = idl(f, 53);
+      // she breathes (a slow rise/fall) and stirs as they prescribe more dancing:
+      // her head turns toward them through the old mid-shot freeze (f480-496).
+      const stirK = ramp(f, 473, 500);
       out.push(R(T, 'patient', { seed: 53, L: 'hang', R: 'hang', expr: 'faint',
-        headTilt: q(6 + id3.headTilt, 1), bob: id3.bob, tilt: q(-4 + id3.tilt, 1), blink: blinkAt(f, 53) },
-        [0.1, 2.45, 57.15], { tint, ground: 2.6, blob: false, s: 0.7 }));
+        headTilt: q(6 + id3.headTilt - 4 * ramp(f, 480, 508), 1), bob: id3.bob, tilt: q(-4 + id3.tilt, 1),
+        blink: Math.max(blinkAt(f, 53), (f >= 482 && f < 486) ? 1 : 0) },
+        [0.1, 2.45 + 0.03 * Math.sin(f * 0.07) + 0.03 * stirK, 57.15], { tint, ground: 2.6, blob: false, s: 0.7 }));
       break;
     }
     case 'council': {

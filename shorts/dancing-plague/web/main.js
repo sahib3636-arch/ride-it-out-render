@@ -383,7 +383,7 @@ let strasbourgBoard, calGroup, calPivot;
 // The desk holds the open chronicle (tally marks + "50 to 400"), a quill, an
 // inkwell and a flickering candle.
 const scriptoriumGroup = new THREE.Group(); scene.add(scriptoriumGroup);
-let candleFlame;
+let candleFlame, chronPageR, writeStroke, quillMesh;
 {
   add(tbox(12, 0.1, 14, 2), woodFloorMat, 30, 1.96, 1, scriptoriumGroup, { cast: false }); // floor runs south to z=8, under the camera
   add(tbox(12, 5, 0.4, 2), plasterMat, 30, 4.5, -6, scriptoriumGroup);          // north wall
@@ -427,16 +427,29 @@ let candleFlame;
       new THREE.MeshBasicMaterial({ map: P.tex(chronC), transparent: false, fog: true }));
     page.rotation.x = -Math.PI / 2 + ry * 0.4; page.rotation.z = px * 0.3;
     page.position.set(30 + px * 1.05, 2.93, 0); page.userData.ndSkip = true; scriptoriumGroup.add(page);
+    if (px > 0) chronPageR = page; // the right page, for the writing tally mark below
   }
+  // the fresh tally mark the chronicler draws during the shot (QC FIX 3 Dec 2026:
+  // the chronicle shot froze — the book must visibly gain a mark while it runs).
+  // A thin ink stroke, a child of the right page so it sits exactly on the paper
+  // (page-local x 0.08 / y 0.0 = canvas (330, 320), the foot of the right tally
+  // column); its geometry pivots at its base, so scaling y grows it upward.
+  const strokeGeo = new THREE.PlaneGeometry(0.018, 0.13); strokeGeo.translate(0, 0.065, 0);
+  writeStroke = new THREE.Mesh(strokeGeo, new THREE.MeshBasicMaterial({ color: '#2b2118', fog: true }));
+  writeStroke.position.set(0.08, 0.0, 0.004); writeStroke.rotation.z = -0.25; writeStroke.userData.ndSkip = true;
+  chronPageR.add(writeStroke);
   add(tbox(1.0, 0.08, 0.7, 1), darkWoodMat, 30, 2.88, 0, scriptoriumGroup, { cast: false }); // the book's cover under the pages
-  // quill + inkwell beside the book
-  const quill = add(new THREE.CylinderGeometry(0.015, 0.015, 0.35, 6), paperMat, 30.7, 2.93, 0.25, scriptoriumGroup, { cast: false });
-  quill.rotation.z = Math.PI / 2; quill.rotation.y = 0.5;
+  // quill + inkwell beside the book (QC FIX: the quill moves as it writes — see worldState)
+  quillMesh = add(new THREE.CylinderGeometry(0.015, 0.015, 0.35, 6), paperMat, 30.7, 2.93, 0.25, scriptoriumGroup, { cast: false });
+  quillMesh.rotation.z = Math.PI / 2; quillMesh.rotation.y = 0.5;
   add(new THREE.CylinderGeometry(0.06, 0.07, 0.1, 10), ironMat, 30.75, 2.95, -0.3, scriptoriumGroup, { cast: false }); // inkwell
-  // the candle: brass holder + white candle + flickering flame billboard
-  add(new THREE.CylinderGeometry(0.09, 0.11, 0.04, 12), brassMat, 29.3, 2.92, 0.3, scriptoriumGroup, { cast: false });
-  add(new THREE.CylinderGeometry(0.03, 0.03, 0.22, 8), paperMat, 29.3, 3.05, 0.3, scriptoriumGroup, { cast: false });
-  candleFlame = billboard(P.radial('255,200,110', 0.9), 0.22, 0.3, 29.3, 3.22, 0.3);
+  // the candle: brass holder + white candle + flickering flame billboard. QC FIX:
+  // the candle sat at x 29.3, z 0.3 — at the frame's left edge with the flame mostly
+  // out of frame, and it overlapped the left page's "50 to" text. It now stands at
+  // the desk's front-left corner (x 29.6, z 0.45), clear of the book, flame in frame.
+  add(new THREE.CylinderGeometry(0.09, 0.11, 0.04, 12), brassMat, 29.6, 2.92, 0.45, scriptoriumGroup, { cast: false });
+  add(new THREE.CylinderGeometry(0.03, 0.03, 0.22, 8), paperMat, 29.6, 3.05, 0.45, scriptoriumGroup, { cast: false });
+  candleFlame = billboard(P.radial('255,200,110', 0.9), 0.22, 0.3, 29.6, 3.22, 0.45);
   // bookshelf on the north wall with rows of books + a stool + a scroll
   add(tbox(2.6, 2.0, 0.35, 1), woodMat, 33.5, 3.0, -5.7, scriptoriumGroup);
   const bookCols = ['#a85a3a', '#5a8ab8', '#7aa85a', '#c8a85a', '#9a6aa8'];
@@ -461,6 +474,7 @@ let candleFlame;
 // The bed holds the flushed patient; two robed physicians stand beside it; one
 // points at the bright-sun window on the east wall.
 const doctorsGroup = new THREE.Group(); scene.add(doctorsGroup);
+let sunWinMesh, blanketMesh, chestRiseMesh; const herbCones = [];
 {
   add(tbox(12, 0.1, 14, 2), woodFloorMat, 0, 1.96, 61, doctorsGroup, { cast: false }); // floor runs south to z=68, under the camera
   add(tbox(12, 5.5, 0.4, 2), plasterMat, 0, 4.75, 54, doctorsGroup);          // north wall
@@ -472,9 +486,9 @@ const doctorsGroup = new THREE.Group(); scene.add(doctorsGroup);
   // of frame — the pointing physician pointed at a window the viewer never saw).
   // A warm glow plane + cross bars, facing the camera. Round E: moved west to
   // x 1.7 (round D's x 2.6 left the window's right side cut at the frame edge).
-  const sunWin = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 2.2),
+  sunWinMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 2.2),
     new THREE.MeshBasicMaterial({ map: P.tex(P.radial('255,240,180', 0.95)), transparent: true, fog: false, depthWrite: false }));
-  sunWin.position.set(1.7, 4.8, 54.25); sunWin.userData.ndSkip = true; doctorsGroup.add(sunWin);
+  sunWinMesh.position.set(1.7, 4.8, 54.25); sunWinMesh.userData.ndSkip = true; doctorsGroup.add(sunWinMesh);
   add(tbox(0.06, 2.2, 0.06, 1), darkWoodMat, 1.7, 4.8, 54.28, doctorsGroup, { cast: false });
   add(tbox(1.8, 0.06, 0.06, 1), darkWoodMat, 1.7, 4.8, 54.28, doctorsGroup, { cast: false });
   for (const s of [-1, 1]) { // the window frame border (top/bottom/sides, thin strips)
@@ -491,10 +505,10 @@ const doctorsGroup = new THREE.Group(); scene.add(doctorsGroup);
   add(tbox(1.3, 1.1, 0.08, 1), darkWoodMat, 0, 2.9, 56.46, doctorsGroup, { cast: false }); // the headboard
   const pillow = add(tbox(1.0, 0.75, 0.16, 1), paperMat, 0.1, 2.95, 57.0, doctorsGroup, { cast: false }); // the propped pillow, leaning on the headboard
   pillow.rotation.x = -0.5;
-  const blanket = add(new THREE.SphereGeometry(1, 20, 14), redMat, 0, 2.75, 58.3, doctorsGroup, { cast: false }); // the blanket over her body
-  blanket.scale.set(0.58, 0.24, 1.3);
-  const chestRise = add(new THREE.SphereGeometry(1, 16, 12), redMat, 0, 2.85, 57.5, doctorsGroup, { cast: false }); // her chest under the blanket
-  chestRise.scale.set(0.48, 0.22, 0.55);
+  blanketMesh = add(new THREE.SphereGeometry(1, 20, 14), redMat, 0, 2.75, 58.3, doctorsGroup, { cast: false }); // the blanket over her body
+  blanketMesh.scale.set(0.58, 0.24, 1.3);
+  chestRiseMesh = add(new THREE.SphereGeometry(1, 16, 12), redMat, 0, 2.85, 57.5, doctorsGroup, { cast: false }); // her chest under the blanket
+  chestRiseMesh.scale.set(0.48, 0.22, 0.55);
   // a table with mortar, jars and herbs + a shelf of jars on the north wall.
   // Round B: the table and shelf moved in from the edges (round A had them
   // half-cut at the frame's left edge).
@@ -512,7 +526,8 @@ const doctorsGroup = new THREE.Group(); scene.add(doctorsGroup);
   // hanging herbs from the ceiling + a stool + a basin + a rug
   for (const [hx, hz] of [[-2, 58], [-1.2, 59.5], [-2.8, 59.5]]) {
     add(new THREE.CylinderGeometry(0.015, 0.015, 0.8, 6), ironMat, hx, 6.9, hz, doctorsGroup, { cast: false });
-    add(new THREE.ConeGeometry(0.14, 0.7, 7), leafMat, hx, 6.15, hz, doctorsGroup, { cast: false });
+    const herb = add(new THREE.ConeGeometry(0.14, 0.7, 7), leafMat, hx, 6.15, hz, doctorsGroup, { cast: false });
+    herbCones.push({ m: herb, x: hx }); // QC FIX: the herbs sway (see worldState)
   }
   add(tbox(0.45, 0.06, 0.45, 1), woodMat, 2.8, 2.45, 59.5, doctorsGroup, { cast: false }); // the stool
   for (const s of [-1, 1]) add(tbox(0.05, 0.45, 0.05, 1), darkWoodMat, 2.8 + s * 0.18, 2.22, 59.5, doctorsGroup, { cast: false });
@@ -825,9 +840,31 @@ function worldState(S, f) {
   // the July page flips up on "By September," revealing September 1518 beneath
   calPivot.rotation.x = -S.pageFlip * 2.4;
   // the candle on the chronicle desk flickers (its billboard lives in `clouds`,
-  // so it is gated by opacity here, not by the clouds loop below)
-  candleFlame.material.opacity = S.id === 'chronicle' ? S.candleK * 0.85 : 0;
-  candleFlame.scale.setScalar(0.8 + S.candleK * 0.3);
+  // so it is gated by opacity here, not by the clouds loop below). QC FIX (3 Dec
+  // 2026): the flame was at the frame's left edge (mostly out of frame) and the old
+  // flicker had near-stationary beats — the candle now stands in frame (x 29.6,
+  // z 0.45) and the flicker is faster + multi-frequency with a bigger size swing,
+  // so the flame visibly pulses every frame.
+  candleFlame.material.opacity = S.id === 'chronicle' ? Math.min(1, 0.35 + 0.6 * S.candleK) : 0;
+  candleFlame.scale.setScalar(0.65 + S.candleK * 0.55);
+  // the chronicler draws a fresh tally mark: the stroke grows across the shot and
+  // the quill slides with it (QC FIX: the book gains a mark while the shot runs)
+  if (writeStroke) { writeStroke.scale.y = Math.max(0.001, S.writeK || 0); writeStroke.visible = S.id === 'chronicle'; }
+  if (quillMesh) {
+    const wk = S.writeK || 0;
+    quillMesh.position.set(30.7 - 0.08 * wk, 2.93 + 0.01 * wk, 0.25 - 0.23 * wk);
+    quillMesh.rotation.z = Math.PI / 2 + 0.1 * Math.sin(f * 0.6) * wk;
+  }
+  // the patient breathes under the blanket and the window sunlight shimmers (QC FIX:
+  // the doctors room sat still between gestures — the blanket rises/falls and the
+  // glow pulses through the whole shot). The hanging herbs sway.
+  if (S.id === 'doctors') {
+    chestRiseMesh.scale.set(0.48, 0.19 + 0.06 * S.breathK, 0.55);
+    blanketMesh.scale.set(0.58, 0.235 + 0.02 * S.breathK, 1.3);
+    sunWinMesh.material.opacity = 0.85 + 0.15 * S.winK;
+    sunWinMesh.scale.setScalar(0.97 + 0.06 * S.winK);
+    for (const [i, h] of herbCones.entries()) { h.m.rotation.z = 0.1 * Math.sin(f * 0.12 + i * 2); h.m.position.x = h.x + 0.02 * Math.sin(f * 0.12 + i * 2); }
+  }
   // the stage planks: half-built in shot 7 (3 on with GAPS between them so the
   // frame shows through, 1 on the sawhorse, 1 on the ground beside the stage,
   // 1 just placed askew), complete in shot 8, coming off in shot 9,
