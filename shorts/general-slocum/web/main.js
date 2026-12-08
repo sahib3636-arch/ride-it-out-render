@@ -514,11 +514,15 @@ const mapCanvas = (() => {
   // the island label — LARGE, legible from the map camera. NORTH of the
   // island ellipse, clear of the steamer's smoke: rounds A-D put it south of
   // the island, on the route, and the smoke kept covering it. 28 px fits the
-  // narrow portrait frame (the R was cut at 36 px).
+  // narrow portrait frame (the R was cut at 36 px). Round G: moved 15 px
+  // north (NORTH BROTHER y 55→40, ISLAND 95→80) — at f676 the arriving
+  // steamer's smoke washed over "NORTH BROTHER"; the shift + the shorter
+  // route end clear both lines. NORTH BROTHER top (y 26) stays inside
+  // the inner border (y 24).
   g.fillStyle = '#2b2118'; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.font = 'bold 28px DejaVu Serif, serif';
-  g.fillText('NORTH BROTHER', 660, 55);
-  g.fillText('ISLAND', 660, 95);
+  g.fillText('NORTH BROTHER', 660, 40);
+  g.fillText('ISLAND', 660, 80);
   // "EAST RIVER" — small chart lettering along the river, subordinate to the island label
   g.font = 'bold 30px DejaVu Serif, serif'; g.fillStyle = '#2a4a5a';
   g.save(); g.translate(560, 430); g.rotate(-0.9); g.fillText('EAST RIVER', 0, 0); g.restore();
@@ -1306,11 +1310,35 @@ function worldState(S, f) {
     pile.material.opacity = 0.3 + k * 0.7;
   }
   // --- the map steamer (S7): streaks along the dotted route toward the island
+  // Round G: the old timing (S.mapShipK, smootherstep f597–676 from story.js)
+  // has ~zero velocity for the first ~25 frames — f597/f614 were a frozen
+  // map and the steamer only entered at ~f623 (freezedetect 0.567 s at
+  // 19.9–20.47 s). The run now starts 80 frames before the cut at a
+  // CONSTANT rate, so the steamer is already fully in frame at f597
+  // (k≈0.50) and visibly moving from frame one. It follows the DRAWN
+  // dotted route (quadratic bezier through the canvas route points,
+  // mapped to world coords) instead of the old straight lerp, which cut
+  // up to ~2 m inside the curve. The bow yaws with the route tangent.
+  // S.mapShipK (story.js) is no longer consumed for positioning.
+  // Round G, 2nd pass: the first fix ended the route at the island's
+  // shore (3.28,-63.93) — but the bow, its flame, the mast and the tall
+  // smoke puff project ~2–3 m north of the ship, and at f676 they sat
+  // over "ISLAND" (the N/D unreadable). The route now ends ~2.6 m short
+  // of the drawn end, the bow ~0.2 m off the island's south shore, so the
+  // full "NORTH BROTHER ISLAND" label stays clear.
   if (S.id === 'map') {
-    const k = S.mapShipK;
-    const rx = lerp(-10, 8, k), rz = lerp(-52, -67, k);
+    const k = clamp01((f - 517) / (676 - 517));
+    // canvas route: pier (300,640) → ctrl (480,420) → island (640,190);
+    // canvas (px,py) → world x = -15 + 30*px/1024, z = -70 + 20*py/700.
+    // P1 is the route end pulled ~2.6 m short along the route (3.0,-62.06
+    // vs the drawn end 3.75,-64.57) so the bow stops just off the shore.
+    const P0 = [-6.21, -51.71], C = [-0.94, -58.0], P1 = [3.0, -62.06];
+    const q = (a, b, c, t) => (1 - t) * (1 - t) * a + 2 * (1 - t) * t * b + t * t * c;
+    const rx = q(P0[0], C[0], P1[0], k), rz = q(P0[1], C[1], P1[1], k);
+    const tx = 2 * (1 - k) * (C[0] - P0[0]) + 2 * k * (P1[0] - C[0]);
+    const tz = 2 * (1 - k) * (C[1] - P0[1]) + 2 * k * (P1[1] - C[1]);
     mapSteamerGroup.position.set(rx, 2.1, rz);
-    mapSteamerGroup.rotation.y = 0.69; // the bow points along the route (+x, -z)
+    mapSteamerGroup.rotation.y = Math.atan2(-tz, tx); // bow along the route tangent
     setFlames(mapFlames, 0.9, -0.3);
     setSmoke(mapSmoke, 0.5); // thinner: the smoke kept covering the island label
     mapSteamer.flag.rotation.y = Math.sin(f * 0.15) * 0.25;
