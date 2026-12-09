@@ -5,7 +5,7 @@ function worldState(S, f) {
   for (const [id, g] of Object.entries(pgGroups)) g.visible = S.id === id;
   bareTrees.forEach((g, i) => { g.rotation.z = Math.sin(f * 0.045 + i * 1.3) * 0.022; g.rotation.x = Math.cos(f * 0.038 + i) * 0.014; });
   const rb = .07 * Math.sin(f * .12);
-  for (const w of wavesAll) w.position.y = w.userData.y0 + Math.sin(f * .13 + w.userData.phase) * .09;
+  for (const w of wavesAll) w.position.y = w.userData.y0 + Math.sin(f * (S.id==='hook'?.24:.13) + w.userData.phase) * (S.id==='hook'?.17:.09);
   for (const fo of foamsAll) { fo.position.x = fo.userData.x0 + Math.sin(f * .03 + fo.userData.phase * 6) * .55;
     fo.position.y = DECK + .06 + Math.sin(f * .14 + fo.userData.phase * 9) * .03;
     const sc = 1 + Math.sin(f * .1 + fo.userData.phase * 7) * .18; fo.scale.set(sc, 1, sc); }
@@ -63,7 +63,7 @@ function worldState(S, f) {
     canopy8.rotation.z = Math.sin(f * .09) * .012;
   }
   if (S.id === 'medal') { const pin = clamp01((u - .25) / .35), e = pin * pin * (3 - 2 * pin);
-    medal10.position.set(.15 - e * .65, DECK + 1.28 - e * .05 + Math.sin(pin * Math.PI) * .18, 1.22 - e * .3);
+    medal10.position.set(.15 - e * .53, DECK + 1.28 + e * .04 + Math.sin(pin * Math.PI) * .18, 1.3 - e * .12);
     medal10.rotation.y = Math.sin(f * .07) * .08 * (1 - e * .6);
     const ms = 1 + e * .25; medal10.scale.setScalar(ms);
     spark10.forEach(sp => { const a = f * .06 + sp.userData.phase;

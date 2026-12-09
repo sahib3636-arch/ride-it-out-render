@@ -219,8 +219,8 @@ const gSteward=grp(60,0);let tray2,flag2;
 const gSub=grp(120,0);let sub3,ship3,torp3a,torp3b;
 {sea(gSub);sub3=submarine(gSub,-1.95,1.2,.78);ship3=ship(gSub,2.3,-6.8,.58);
  torp3a=torpedo(gSub);torp3a.scale.setScalar(1.5);torp3b=torpedo(gSub);torp3b.scale.setScalar(1.5);
- for(const px of[-.75,.75])add(tbox(.12,1.0,.12,1),pgWoodD,px,DECK+.2,4.9,gSub,{cast:false});
- wallSign('23 NOV 1942',1.95,.52,0,DECK+.82,5.0,gSub);
+ for(const px of[-.75,.75])add(tbox(.12,1.45,.12,1),pgWoodD,px,DECK+.42,4.7,gSub,{cast:false});
+ wallSign('23 NOV 1942',1.95,.52,0,DECK+1.28,4.8,gSub);
  gull(gSub,-3.8,DECK+5.4,-9,.8);gull(gSub,4.0,DECK+6.0,-12,.65);}
 // S4 sinking (tasteful, no bodies)
 const gSink=grp(180,0);let ship4,ring4;
@@ -305,8 +305,8 @@ const gRescue=grp(0,120);let raft9,boat9;
  crate(boat9,2.55,1.59,-.55,.72,.2);barrel(boat9,-2.65,.62,.75,1.59);
  const coil=add(new THREE.TorusGeometry(.4,.11,8,20),toon({color:'#c8a878'}),1.65,1.68,-.55,boat9,{cast:false});coil.rotation.x=Math.PI/2;
  raftsAll.push(boat9);boat9.userData={x0:1.35,z0:-.9,s:1};
- for(const px of[-.85,.85])add(tbox(.12,1.15,.12,1),pgWoodD,px,DECK+.35,4.75,gRescue,{cast:false});
- wallSign('5 APR 1943',1.9,.54,0,DECK+.85,5.1,gRescue);
+ for(const px of[-.8,.8])add(tbox(.12,1.5,.12,1),pgWoodD,px,DECK+.45,4.8,gRescue,{cast:false});
+ wallSign('5 APR 1943',1.9,.54,0,DECK+1.3,4.9,gRescue);
  gull(gRescue,-4.0,DECK+5.3,-9,.8);gull(gRescue,4.2,DECK+6.0,-11,.65);}
 // S10 medal palace
 const gMedal=grp(60,120);let medal10,spark10;
@@ -325,8 +325,8 @@ const gMedal=grp(60,120);let medal10,spark10;
  const disc=add(new THREE.CylinderGeometry(.155,.155,.06,24),goldMat2,0,0,0,medal10,{cast:false});disc.rotation.x=Math.PI/2;
  const discIn=add(new THREE.CylinderGeometry(.105,.105,.075,24),toon({color:'#c8922a'}),0,0,0,medal10,{cast:false});discIn.rotation.x=Math.PI/2;
  add(new THREE.SphereGeometry(.045,10,8),pgRed,0,0,.05,medal10,{cast:false});
- const rib=add(tbox(.18,.42,.04,1),ribbonMat,0,.36,-.02,medal10,{cast:false});
- add(tbox(.18,.1,.045,1),goldMat2,0,.6,-.02,medal10,{cast:false});
+ const rib=add(tbox(.18,.26,.04,1),ribbonMat,0,.24,-.02,medal10,{cast:false});
+ add(tbox(.18,.08,.045,1),goldMat2,0,.41,-.02,medal10,{cast:false});
  spark10=[];
  for(let i=0;i<8;i++){const sp=add(new THREE.SphereGeometry(.045,7,6),
   new THREE.MeshBasicMaterial({color:'#ffe89a',transparent:true,opacity:0,fog:false}),0,0,0,gMedal,{cast:false});

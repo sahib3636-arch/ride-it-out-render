@@ -2,7 +2,7 @@
 import { idle, blinkAt, q, walk } from './motion.js';
 export const FPS=30,TOTAL=877,DECK=2;
 export const SHOTS=[
-{id:'hook',a:0,b:117,light:'day',drift:.6},{id:'steward',a:118,b:205,light:'day',drift:.5},
+{id:'hook',a:0,b:117,light:'day',drift:.9},{id:'steward',a:118,b:205,light:'day',drift:.5},
 {id:'sub',a:206,b:328,light:'warm',drift:.5},{id:'sinking',a:329,b:395,light:'warm',drift:.5},
 {id:'raft',a:396,b:462,light:'day',drift:.5},{id:'supplies',a:463,b:529,light:'day',drift:.4},
 {id:'fishing',a:530,b:589,light:'warm',drift:.5},{id:'rain',a:590,b:656,light:'rain',drift:.4},
@@ -21,7 +21,7 @@ museum:{az:170,el:45,sky:'#9a8a72',ground:'#6a5a44',hemi:1.75,sun:'#ffe8c0',sunI
 export const lightFor=S=>({...LIGHTS[S.light]});
 export const uOf=f=>{const S=shotAt(f);return clamp((f-S.a)/Math.max(1,S.b-S.a));};
 const CAMS={
-hook:[{f:0,pos:[.3,4.25,10.2],look:[0,3.45,-1],fov:48},{f:117,pos:[-.3,4.05,9.6],look:[0,3.45,-1],fov:47}],
+hook:[{f:0,pos:[.65,4.45,11.2],look:[0,3.45,-1],fov:48},{f:117,pos:[-.65,3.95,8.9],look:[0,3.45,-1],fov:47}],
 steward:[{f:118,pos:[60.2,4.2,10.4],look:[60,3.8,-.5],fov:47},{f:205,pos:[59.8,4.05,9.9],look:[60,3.8,-.5],fov:46}],
 sub:[{f:206,pos:[120.3,5.2,13.5],look:[120,3.9,-3],fov:50},{f:328,pos:[119.7,4.9,12.8],look:[120,3.9,-3],fov:49}],
 sinking:[{f:329,pos:[180.3,4.6,12.0],look:[180,3.8,-2],fov:49},{f:395,pos:[179.7,4.4,11.4],look:[180,3.8,-2],fov:48}],
@@ -44,7 +44,7 @@ export const raftBob=f=>.07*Math.sin(f*.12);
 export const actorsAt=(f,T)=>{const S=shotAt(f),out=[],u=uOf(f),rb=raftBob(f);
 const put=(who,seed,o,pos,extra={})=>{const id=idl(f,seed);out.push(R(T,who,{seed,blink:blinkAt(f,seed),bob:o.bob??id.bob,...o,headTilt:q(id.headTilt+(o.headTilt||0),1),tilt:q(id.tilt+(o.tilt||0),1)},pos,{tint:'#fff0c8',...extra}));};
 switch(S.id){
-case 'hook':put('poon',61,{L:'hang',R:'wave',wv:f*.3,expr:'tired',headTilt:4},[-.55,DECK-.18+rb,.2],{s:1.22,blob:false});break;
+case 'hook':put('poon',61,{L:'hang',R:'wave',wv:f*.55,expr:'tired',headTilt:q(4+Math.sin(f*.16)*4,1)},[-.55,DECK-.18+rb,.2],{s:1.22,blob:false});break;
 case 'steward':{const w=walk(f,118,.85,.75);
 put('poonSteward',62,{walk:true,step:q(w.phase,3),lift:40,L:'belly',R:'belly',expr:'calm',bob:q(Math.abs(Math.sin(w.phase*6.28))*.03,3)},[58.7+u*2.4,DECK,2.2],{s:1.28,yaw:.3});
 put('officer',63,{L:'hip',R:'point',expr:'calm'},[61.75,DECK,.4],{s:1.02,flip:true});
