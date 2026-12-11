@@ -37,7 +37,7 @@ CAMS.interior=[{f:145,pos:[56,5.2,11.5],look:[57,3.8,-5],fov:55},{f:304,pos:[64,
 CAMS.backstage=[{f:305,pos:[120,3,9],look:[119,5,-6.5],fov:55},{f:450,pos:[120,3.5,8.5],look:[119,8,-6.5],fov:54}];
 CAMS.stage=[{f:451,pos:[180,4.5,9],look:[180,3.8,-3],fov:50},{f:557,pos:[180,4,7.5],look:[180,3.8,-3],fov:49}];
 CAMS.fireball=[{f:558,pos:[0,5,70],look:[0,4.5,52],fov:48},{f:668,pos:[0,5.5,73],look:[0,4,52],fov:55}];
-CAMS.corridor=[{f:669,pos:[52,4.5,65.5],look:[52,3.5,56],fov:54},{f:773,pos:[68,4.5,65.5],look:[68,3.5,56],fov:54}];
+CAMS.corridor=[{f:669,pos:[52,4.5,63.5],look:[52,3.5,56],fov:54},{f:773,pos:[68,4.5,63.5],look:[68,3.5,56],fov:54}];
 CAMS.lobby=[{f:774,pos:[117,5,68],look:[120,3.5,52],fov:52},{f:865,pos:[123,5,68],look:[120,3.5,52],fov:52}];
 CAMS.aftermath=[{f:866,pos:[180.5,5.5,74],look:[180,5,52],fov:55},{f:934,pos:[180.5,6.5,77],look:[180,5.5,52],fov:56}];
 export const camAt=f=>{const S=shotAt(f),K=CAMS[S.id];let c;
