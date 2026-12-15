@@ -1034,12 +1034,12 @@ const abInterior=(p,shot,signText)=>{ // tent interior: canvas walls, sloped cei
  // stove with pipe, fire glow, kettle steam
  add(tbox(1.5,1.9,1.5,1),jsIron,3.9,DECK+0.95,-2.6,p);
  add(tbox(0.95,0.95,0.14,1),toon({color:'#3a1c0c'}),3.9,DECK+0.85,-1.82,p,{cast:false});
- for(let i=0;i<4;i++){const fl=add(new THREE.ConeGeometry(0.17,0.72,8),
+ for(let i=0;i<4;i++){const fl=add(new THREE.ConeGeometry(0.23,1.05,8),
    new THREE.MeshBasicMaterial({color:i%2?'#ffb040':'#ff7a28',fog:true}),3.62+i*0.19,DECK+0.72,-1.7,p,{cast:false});
   fl.userData.ndSkip=true;fl.userData.ph=i*1.5;fl.userData.baseY=fl.position.y;abDyn.flames.push(fl);}
  add(new THREE.CylinderGeometry(0.17,0.2,4.6,11),jsIron,3.9,DECK+4.1,-2.9,p);
  const kettle=add(new THREE.SphereGeometry(0.34,12,9),jsIronL,3.9,DECK+2.15,-2.5,p);kettle.scale.y=0.85;
- abSmoke(p,3.9,DECK+2.65,-2.5,shot,0.55);
+ abSmoke(p,3.9,DECK+2.65,-2.5,shot,0.85);
  // cot for Knight (top ~DECK+0.85), blanket, pillow
  add(tbox(4.6,0.28,1.9,1),abWood,0.95,DECK+0.72,-1.3,p);
  for(const[lx,lz]of[[-1.15,-2.0],[3.05,-2.0],[-1.15,-0.6],[3.05,-0.6]])
@@ -1052,7 +1052,7 @@ const abInterior=(p,shot,signText)=>{ // tent interior: canvas walls, sloped cei
  for(const[lx,lz]of[[-1.15,-0.6],[1.15,-0.6],[-1.15,0.6],[1.15,0.6]])add(tbox(0.14,1.32,0.14,1),abWoodD,lx,0.66,lz,tbl,{cast:false});
  const bowl=add(new THREE.CylinderGeometry(0.34,0.22,0.22,14),abCream,-0.7,1.52,0.15,tbl,{cast:false});
  add(new THREE.CylinderGeometry(0.3,0.3,0.06,14),toon({color:'#c8842a'}),-0.7,1.62,0.15,tbl,{cast:false});
- abSmoke(tbl,-0.7,1.85,0.15,shot,0.4);
+ abSmoke(tbl,-0.7,1.85,0.15,shot,0.65);
  add(new THREE.CylinderGeometry(0.16,0.14,0.34,12),abRed,0.15,1.58,-0.3,tbl,{cast:false});
  const basket=add(new THREE.CylinderGeometry(0.42,0.34,0.4,13,1,true),toon({color:'#b8a078'}),0.85,1.6,0.25,tbl,{cast:false});
  for(let i=0;i<3;i++)add(new THREE.SphereGeometry(0.16,10,8),toon({color:['#c46a8a','#5a7a9a','#d9b23a'][i]}),0.68+i*0.2,1.82,0.18+(i%2)*0.16,tbl,{cast:false});
@@ -1389,7 +1389,7 @@ function worldState(S, f) {
     tr.userData.jawL.rotation.z=ang;tr.userData.jawR.rotation.z=-ang;});
   abDyn.sleds.forEach((sl)=>{if(S.id==='crossing'){sl.position.x=sl.userData.baseX+smooth01(u)*3.4;
     sl.position.y=Math.sin(f*0.42)*0.03;}});
-  abDyn.sways.forEach((m,i)=>{m.rotation.z=Math.sin(f*0.09+(m.userData.ph||i))*0.045;});
+  abDyn.sways.forEach((m,i)=>{m.rotation.z=Math.sin(f*0.13+(m.userData.ph||i))*0.09;});
   // pump handles by shot/mode
   jsDyn.handles.forEach((h) => {
     const active = S.id === h.userData.shot, mode = h.userData.mode;
