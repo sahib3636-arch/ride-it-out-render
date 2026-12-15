@@ -7,7 +7,7 @@ export const FPS=30,TOTAL=1007,DECK=2;
 export const SHOTS=[
 {id:'hook',a:0,b:121,light:'day',drift:.8},{id:'landing',a:122,b:263,light:'day',drift:.55},
 {id:'crossing',a:264,b:374,light:'dusk',drift:.5},{id:'none',a:375,b:450,light:'dusk',drift:.65},
-{id:'knight',a:451,b:572,light:'fire',drift:1.35},{id:'nursing',a:573,b:636,light:'fire',drift:.95},
+{id:'knight',a:451,b:572,light:'fire',drift:2.4},{id:'nursing',a:573,b:636,light:'fire',drift:1.6},
 {id:'trapsew',a:637,b:758,light:'day',drift:.55},{id:'platform',a:759,b:826,light:'day',drift:.5},
 {id:'donaldson',a:827,b:920,light:'dawn',drift:.55},{id:'lived',a:921,b:1006,light:'dawn',drift:.7}];
 export const shotAt=f=>SHOTS.find(s=>f>=s.a&&f<=s.b)||SHOTS[9];
@@ -80,7 +80,7 @@ case 'none': // empty horizon: Ada scans, Knight beside tent, lantern, cat prop
  break;
 case 'knight':{ // interior: Knight lying on cot (lieFront), Ada nursing with bowl
  out.push({key:'knightlie'+f%2,draw:p=>T.lieFront(p,'knight',{expr:'sad',seed:501}),x:1.15,y:1.98,z:58.7,s:1.18,blob:false,tint:'#ffe9cf'});
- put('ada',502,{L:'belly',R:'point',lift:q(0.2+0.2*Math.sin(f*.6),2),expr:'sad',headTilt:9+Math.sin(f*.3)*4,tilt:4},[-0.95,DECK,60.45],{s:1.26});
+ put('ada',502,{L:'belly',R:'point',lift:q(0.2+0.2*Math.sin(f*.6),2),expr:'sad',headTilt:9+Math.sin(f*.3)*4,tilt:4},[-0.95+Math.sin(f*.25)*0.14,DECK,60.45],{s:1.26});
  break;}
 case 'nursing':{
  out.push({key:'knightlie2',draw:p=>T.lieFront(p,'knight',{expr:'sad',seed:601}),x:61.15,y:1.98,z:58.7,s:1.18,blob:false,tint:'#ffe9cf'});

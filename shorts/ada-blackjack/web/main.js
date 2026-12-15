@@ -1128,10 +1128,10 @@ const gNone=grp(180,0);{abSeaIce(gNone,'none');
  abDog(gNone,-5.2,DECK,-0.6,'none',0.62,'#7a7e86');}
 // S5 Knight sick interior, 23 JUNE 1923
 const gKnight=grp(0,60);{abInterior(gKnight,'knight','23 JUNE 1923');
- abCat(gKnight,2.9,DECK,61.9-60,'knight',0.4);}
+ abCat(gKnight,-2.1,DECK,2.3,'knight',0.44);}
 // S6 nursing closer interior (same set dressing, no sign)
 const gNursing=grp(60,60);{abInterior(gNursing,'nursing',null);
- abCat(gNursing,-1.4,DECK,1.95,'nursing',0.4);
+ abCat(gNursing,-2.1,DECK,2.3,'nursing',0.44);
  // extra bowl steam + folded blankets
  for(let i=0;i<3;i++)add(tbox(1.25,0.24,0.95,1),toon({color:['#7a3a34','#3e5a6a','#8a6a3a'][i]}),4.85,DECK+0.16+i*0.26,0.7,gNursing,{cast:false});}
 // S7 trap + sew: fox at trap left, Ada sewing parka right, Vic centre, tent behind
@@ -1368,7 +1368,9 @@ function worldState(S, f) {
     a.g.position.y=a.baseY+(trot?Math.abs(Math.sin(f*0.42+a.ph))*0.05:Math.sin(f*0.09+a.ph)*0.015);
     if(a.mode==='bear'&&S.id==='platform')a.g.position.x=a.baseX-u*1.7;
     if(a.mode==='fox'&&S.id==='trapsew')a.g.position.x=a.baseX+Math.sin(u*Math.PI*2)*0.55;
-    if(a.mode==='cat')a.g.rotation.y=Math.sin(f*0.1+a.ph)*0.14;});
+    if(a.mode==='cat'){a.g.rotation.y=Math.sin(f*0.1+a.ph)*0.14;
+     if(S.id==='knight'||S.id==='nursing'){a.g.position.x=a.baseX+Math.sin(f*0.045)*1.25;a.g.rotation.y=Math.cos(f*0.045)>0?0:Math.PI;
+      a.legs.forEach((lg,i)=>{lg.rotation.z=Math.sin(f*0.5+(i%2)*Math.PI)*0.45;});}}});
   abDyn.flames.forEach((fl)=>{const k=0.82+0.3*Math.sin(f*0.85+fl.userData.ph)*Math.sin(f*0.41+fl.userData.ph*2);
     fl.scale.set(k,1.15-k*0.25,k);fl.position.y=fl.userData.baseY+Math.sin(f*0.7+fl.userData.ph)*0.05;});
   abDyn.smokes.forEach((m)=>{const on=S.id===m.userData.shot;
