@@ -1306,10 +1306,10 @@ function worldState(S, f) {
     g.rotation.x=on?-Math.sin(cyc*Math.PI)*1.15:0;});
   jcDyn.drops.forEach((d)=>{const cyc=((f/28)+d.userData.ph)%1;d.visible=S.id==='window';
     d.position.y=DECK+3.45-cyc*1.15;d.position.x=2.72+cyc*0.18;});
-  maDyn.waves.forEach((w)=>{w.position.x=w.userData.baseX+Math.sin(f*0.045+w.userData.ph)*1.15;
+  maDyn.waves.forEach((w)=>{w.position.x=w.userData.baseX+Math.sin(f*0.07+w.userData.ph)*1.7;
     w.position.y=(w.userData.baseY??w.position.y)+Math.sin(f*0.09+w.userData.ph)*0.045;});
   maDyn.hammers.forEach((h)=>{const on=S.id===h.userData.shot;
-    h.rotation.z=on?Math.sin(f*0.42)*0.55-0.15:0;h.position.y=h.userData.baseY+(on?Math.max(0,Math.sin(f*0.42))*0.22:0);});
+    h.rotation.z=on?Math.sin(f*0.55)*0.85-0.15:0;h.position.y=h.userData.baseY+(on?Math.max(0,Math.sin(f*0.55))*0.34:0);});
   maDyn.brushes.forEach((b)=>{const on=S.id===b.userData.shot;
     b.position.x=b.userData.baseX+(on?Math.sin(f*0.5)*0.3:0);b.rotation.z=on?Math.sin(f*0.5)*0.16:0;});
   maDyn.coins.forEach((c)=>{const on=S.id===c.userData.shot;const cyc=((f%45)/45);

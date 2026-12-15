@@ -6,7 +6,7 @@
 import { idle, blinkAt, q } from './motion.js';
 export const FPS=30,TOTAL=865,DECK=2;
 export const SHOTS=[
-{id:'cliffs',a:0,b:164,light:'day',drift:.5},{id:'stall',a:165,b:234,light:'day',drift:.45},
+{id:'cliffs',a:0,b:164,light:'day',drift:.95},{id:'stall',a:165,b:234,light:'day',drift:.45},
 {id:'joseph',a:235,b:315,light:'day',drift:.45},{id:'spine',a:316,b:375,light:'day',drift:.45},
 {id:'coins',a:376,b:455,light:'office',drift:.45},{id:'beach23',a:456,b:519,light:'day',drift:.5},
 {id:'plesio',a:520,b:579,light:'day',drift:.5},{id:'experts',a:580,b:659,light:'office',drift:.45},
@@ -50,7 +50,7 @@ boatK:Math.sin(f*.06),waveK:(f%90)/90,birdK:(f%240)/240,windK:Math.sin(f*.07),fa
 const R=(T,who,o,pos,extra={})=>({key:who+JSON.stringify(o),draw:p=>T.romanFront(p,who,o),x:pos[0],y:pos[1],z:pos[2],...extra});
 export const actorsAt=(f,T)=>{const S=shotAt(f),out=[],u=uOf(f);
 const put=(who,seed,o,pos,extra={})=>{const id=idl(f,seed);out.push(R(T,who,{seed,blink:blinkAt(f,seed),bob:o.bob??id.bob,...o,headTilt:q(id.headTilt+(o.headTilt||0),1),tilt:q(id.tilt+(o.tilt||0),1)},pos,{tint:'#fff4dc',...extra}));};
-const step=q((f%36)/36,3), ham=q(Math.max(0,Math.sin(f*.42)),2);
+const step=q((f%36)/36,3), ham=q(Math.max(0,Math.sin(f*.55)),2);
 switch(S.id){
 case 'cliffs':
  put('maryYoung',101,{L:'belly',R:'reach',lift:ham,expr:'neutral',headTilt:6},[-1.25,DECK,1.35],{s:0.98});
