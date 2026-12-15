@@ -10,7 +10,7 @@ export const SHOTS=[
 {id:'officers',a:165,b:269,light:'night',drift:.5},{id:'coal',a:270,b:344,light:'fire',drift:.5},
 {id:'gangway',a:345,b:404,light:'night',drift:.55},{id:'hannah',a:405,b:464,light:'night',drift:.5},
 {id:'whistle',a:465,b:539,light:'night',drift:.6},{id:'flag',a:540,b:614,light:'dawn',drift:.5},
-{id:'union',a:615,b:719,light:'dawn',drift:.5},{id:'congress',a:720,b:826,light:'day',drift:.45}];
+{id:'union',a:615,b:719,light:'dawn',drift:.5},{id:'congress',a:720,b:826,light:'day',drift:1.3}];
 export const shotAt=f=>SHOTS.find(s=>f>=s.a&&f<=s.b)||SHOTS[9];
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 export const smooth=t=>{t=clamp(t);return t*t*t*(t*(t*6-15)+10);};
@@ -99,10 +99,10 @@ case 'union':
  put('crew2',903,{L:'belly',R:'belly',expr:'neutral'},[-2.85,DECK+1.55,120.15],{s:1.05});
  break;
 case 'congress':
- put('smallsOld',1001,{L:'belly',R:'point',expr:'calm',headTilt:-2},[58.35,DECK,122.15],{s:1.38});
+ put('smallsOld',1001,{L:'belly',R:'point',lift:q(0.35+0.3*Math.sin(f*.32),2),expr:'calm',headTilt:q(Math.sin(f*.21)*5,1)},[58.35,DECK,122.15],{s:1.38});
  put('congress1',1002,{L:'belly',R:'belly',expr:'neutral'},[56.95,DECK,121.65],{s:1.24});
  put('congress2',1003,{L:'cross',R:'cross',expr:'neutral',headTilt:4},[59.65,DECK,121.55],{s:1.24});
- put('smallsOld',1004,{L:'belly',R:'reach',lift:0.4,expr:'calm'},[62.35,DECK,122.25],{s:1.34});
+ put('smallsOld',1004,{L:'belly',R:'reach',lift:q(0.4+0.3*Math.sin(f*.32+1.5),2),expr:'calm',headTilt:q(Math.sin(f*.21+2)*5,1)},[62.35,DECK,122.25],{s:1.34});
  break;
 default:break;}
 return out;};

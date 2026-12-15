@@ -1189,7 +1189,7 @@ const gCongress=grp(60,120);{
  for(let i=0;i<3;i++)add(tbox(2.2-i*0.35,0.18,0.62,1),rsStone,4.05,DECK+0.09+i*0.16,-2.15+i*0.4,gCongress,{cast:false});
  jsSign('BEAUFORT',2.7,0.72,3.85,DECK+4.55,-4.55,gCongress,'#2e4a3a','#f2e6c8');
  fence(gCongress,5.4,2.15,8.6,0);
- leafyTree(9.7,-1.6,7.2,1.0,gCongress);leafyTree(1.95,-3.4,5.6,0.8,gCongress);
+ leafyTree(1.95,-3.4,5.6,0.8,gCongress);jcPlant(gCongress,7.9,DECK,-0.6,1.25);
  jcPlant(gCongress,2.35,DECK,1.5,1.0);jcPlant(gCongress,7.55,DECK,1.35,0.95);
  // shift flowers right side roughly via extra flower clumps
  for(let i=0;i<10;i++){const fx=2.2+(i%5)*1.35,fz=0.9+Math.floor(i/5)*1.15;
