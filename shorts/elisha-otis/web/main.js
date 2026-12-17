@@ -1852,7 +1852,7 @@ const eoGlassHall=(p,signLines,opts={})=>{
   add(new THREE.ConeGeometry(0.42,0.4,12),eoGold,lx,DECK+7.85,-1.2,p,{cast:false});
   eoBulb(p,lx,DECK+7.6,-1.2,0.16);}
  eoBunting(p,DECK+8.75,2.9,13.5);
- if(signLines)eoBoard(signLines,2.9,0.85,2.6,DECK+6.9,-5.72,p,'#24384e','#f2e6c8');
+ if(signLines)eoBoard(signLines,2.9,0.85,0,DECK+6.9,-5.72,p,'#24384e','#f2e6c8');
 };
 const eoSmoke=(p,x,y,z,n=6,s=1)=>{for(let i=0;i<n;i++){
  const m=add(new THREE.SphereGeometry(0.42,10,8),
@@ -1948,8 +1948,8 @@ const gCrash=grp(180,0);{
  eoRopeVert(gCrash,0,DECK+7.0,DECK+5.9,-0.55,'crashStub');
  const coil=add(new THREE.TorusGeometry(0.55,0.14,8,20),eoRope,1.9,DECK+0.16,1.55,gCrash,{cast:false});
  coil.rotation.x=Math.PI/2;
- eoBoard(['BROKEN','ROPE'],1.8,0.95,-2.15,DECK+1.65,1.55,gCrash,'#7a1e1e','#f2e6c8');
- add(new THREE.CylinderGeometry(0.07,0.09,1.6,8),eoWoodD,-2.15,DECK+0.55,1.5,gCrash);
+ eoBoard(['BROKEN','ROPE'],1.8,0.95,-1.95,DECK+1.65,1.55,gCrash,'#7a1e1e','#f2e6c8');
+ add(new THREE.CylinderGeometry(0.07,0.09,1.6,8),eoWoodD,-1.95,DECK+0.55,1.5,gCrash);
  eoDust(gCrash,0,DECK+0.45,0.7,'crash',11,1.15);
  // bedsteads, benches, tools, barrels, shelves
  eoBedstead(gCrash,-5.15,-2.5,1.0,0.35);eoBedstead(gCrash,5.25,-2.4,1.0,-0.3);
@@ -1972,7 +1972,7 @@ const gSpring=grp(0,60);{
  eoRoom(gSpring,eoWall,eoWall2,eoWood);
  eoWindow(gSpring,-4.7,DECK+5.1,-4.72,2.0,2.8,false);
  eoWindow(gSpring,4.8,DECK+5.1,-4.72,1.8,2.6,true);
- eoBoard(['WAGON','SPRING'],2.05,1.05,2.9,DECK+6.9,-4.68,gSpring,'#24384e','#f2e6c8');
+ eoBoard(['WAGON','SPRING'],2.05,1.05,-2.9,DECK+6.9,-4.68,gSpring,'#24384e','#f2e6c8');
  eoHoistFrame(gSpring,0.55,-1.1,{ratchet:true});
  eoPlatform(gSpring,0.55,DECK+2.55,-0.35,'spring',{});
  eoRopeVert(gSpring,0.55,DECK+7.0,DECK+5.3,-0.9,'spring');
@@ -2003,7 +2003,7 @@ const gCut=grp(60,60);{
  eoRoom(gCut,eoWall2,eoWall,eoWood);
  eoWindow(gCut,-5.0,DECK+5.4,-4.72,1.8,2.6,false);
  eoWindow(gCut,5.1,DECK+5.4,-4.72,1.8,2.6,true);
- eoBoard(['RATCHET','BARS'],2.0,1.05,-2.85,DECK+7.1,-4.68,gCut,'#7a1e1e','#f2e6c8');
+ eoBoard(['RATCHET BARS'],3.2,0.8,0,DECK+8.05,-4.68,gCut,'#7a1e1e','#f2e6c8');
  eoHoistFrame(gCut,0,-0.85,{ratchet:true});
  eoPlatform(gCut,0,DECK+3.35,-0.1,'cutaway',{crates:true});
  strut([0,DECK+7.0,-0.55],[-0.75,DECK+6.15,-0.4],0.05,eoRope,gCut);
@@ -2126,7 +2126,7 @@ const gSky=grp(60,120);{
   for(let i=0;i<18;i++){const tooth=add(new THREE.ConeGeometry(0.12,0.26,4),eoIron,
     sd*0.98,DECK+1.1+i*0.6,-3.1,gSky,{cast:false});tooth.rotation.z=sd*Math.PI/2;}}
  for(let i=0;i<8;i++)add(tbox(2.4,0.14,0.1,1),eoGold,0,DECK+1.35+i*1.45,-2.92,gSky,{cast:false});
- eoBoard(['ELEVATOR'],2.9,0.8,0,DECK+10.85,-3.25,gSky,'#24384e','#f2e6c8');
+ eoBoard(['ELEVATOR'],2.9,0.8,0,DECK+9.85,-3.25,gSky,'#24384e','#f2e6c8');
  // car (rises in hook; shoppers actors sync in story)
  const car=new THREE.Group();car.position.set(0,DECK+1.5,-3.18);gSky.add(car);
  add(tbox(1.95,0.2,0.9,1),eoWoodD,0,0,0,car);
