@@ -1875,10 +1875,10 @@ const gCbHook=grp(0,0);{
 const gFirst=grp(60,0);{
  cbGorge(gFirst,{bunting:true});
  cbPole(gFirst,0,ROPE_Y+1.12,0.15,7.2);
- cbBoard(['NIAGARA','1859'],2.0,1.05,-2.15,ROPE_Y+1.15,2.2,gFirst,'#24384e','#f2e6c8');
- add(new THREE.CylinderGeometry(0.07,0.09,2.2,8),cbWoodD,-2.15,ROPE_Y-0.35,2.12,gFirst);
- cbBoard(['160 FT'],1.9,0.8,2.15,ROPE_Y+1.3,2.2,gFirst,'#7a1e1e','#f2e6c8');
- add(new THREE.CylinderGeometry(0.07,0.09,2.4,8),cbWoodD,2.15,ROPE_Y-0.2,2.12,gFirst);
+ cbBoard(['NIAGARA','1859'],1.95,1.0,-1.65,ROPE_Y+0.72,3.9,gFirst,'#24384e','#f2e6c8');
+ add(new THREE.CylinderGeometry(0.07,0.09,2.2,8),cbWoodD,-1.65,ROPE_Y-0.75,3.82,gFirst);
+ cbBoard(['160 FT'],1.85,0.78,1.65,ROPE_Y+0.88,3.9,gFirst,'#7a1e1e','#f2e6c8');
+ add(new THREE.CylinderGeometry(0.07,0.09,2.4,8),cbWoodD,1.65,ROPE_Y-0.6,3.82,gFirst);
  cbBoard(['NO NET'],1.7,0.72,0,ROPE_Y-2.5,2.9,gFirst,'#1e5a3a','#f2e6c8');
  add(new THREE.CylinderGeometry(0.06,0.08,2.6,8),cbWoodD,0,ROPE_Y-4.1,2.82,gFirst);
  // height marker rope with flags down to the river
@@ -1893,8 +1893,8 @@ const gCrowd=grp(120,0);{
  cbPole(gCrowd,0,ROPE_Y+1.12,0.1,6.8);
  cbBoard(['25,000','WATCHED'],2.15,1.1,0,ROPE_Y+3.15,-3.2,gCrowd,'#24384e','#f2e6c8');
  for(const sd of[-1,1])add(new THREE.CylinderGeometry(0.07,0.09,3.4,8),cbWoodD,sd*1.25,ROPE_Y+1.45,-3.25,gCrowd);
- cbBoard(['BLONDIN'],1.85,0.72,-1.78,ROPE_Y+0.55,2.5,gCrowd,'#f2e6c8','#2b2118');
- add(new THREE.CylinderGeometry(0.07,0.09,1.9,8),cbWoodD,-1.78,ROPE_Y-0.7,2.42,gCrowd);
+ cbBoard(['BLONDIN'],1.8,0.7,-1.45,ROPE_Y+0.28,3.9,gCrowd,'#f2e6c8','#2b2118');
+ add(new THREE.CylinderGeometry(0.07,0.09,1.9,8),cbWoodD,-1.45,ROPE_Y-0.95,3.82,gCrowd);
  // extra flags + confetti-like bunting poles on banks
  cbFlag(gCrowd,-4.1,ROPE_Y,1.4,'#d9a845',1.1);cbFlag(gCrowd,4.1,ROPE_Y,1.4,'#2e6a8a',1.1);
  cbMist(gCrowd,0,ROPE_Y-3.6,-6,6,1.4);
@@ -1903,8 +1903,8 @@ const gCrowd=grp(120,0);{
 const gTricks=grp(180,0);{
  cbGorge(gTricks,{bunting:true});
  const mkSwap=(a,b,lines,bg)=>{const g=new THREE.Group();gTricks.add(g);
-  cbBoard(lines,2.0,0.9,-1.45,ROPE_Y+1.05,2.45,g,bg,'#f2e6c8');
-  add(new THREE.CylinderGeometry(0.07,0.09,2.1,8),cbWoodD,-1.45,ROPE_Y-0.4,2.37,g);
+  cbBoard(lines,1.9,0.88,-1.55,ROPE_Y+0.62,3.9,g,bg,'#f2e6c8');
+  add(new THREE.CylinderGeometry(0.07,0.09,2.1,8),cbWoodD,-1.55,ROPE_Y-0.85,3.82,g);
   g.userData={a,b};cbDyn.swaps.push(g);return g;};
  const gBlind=mkSwap(0,0.36,['BLINDFOLDED'],'#24384e');
  cbPole(gBlind,0,ROPE_Y+1.12,0.15,7.0);
@@ -1933,8 +1933,8 @@ const gTricks=grp(180,0);{
 const gPrince=grp(0,60);{
  cbGorge(gPrince,{bunting:true});
  cbPole(gPrince,-0.9,ROPE_Y+1.12,0.15,6.2);
- cbBoard(['THE PRINCE','REFUSED'],2.05,1.05,-2.0,ROPE_Y+0.3,2.6,gPrince,'#24384e','#f2e6c8');
- add(new THREE.CylinderGeometry(0.07,0.09,2.0,8),cbWoodD,-2.0,ROPE_Y-1.15,2.52,gPrince);
+ cbBoard(['THE PRINCE','REFUSED'],1.95,1.0,-1.55,ROPE_Y+0.22,3.95,gPrince,'#24384e','#f2e6c8');
+ add(new THREE.CylinderGeometry(0.07,0.09,2.0,8),cbWoodD,-1.55,ROPE_Y-1.25,3.87,gPrince);
  // royal carriage on the right bank behind the Prince
  const car=new THREE.Group();car.position.set(5.0,ROPE_Y,-2.6);car.rotation.y=-0.35;gPrince.add(car);
  add(tbox(2.5,1.7,1.5,1),toon({color:'#3a2a4a'}),0,1.75,0,car);
