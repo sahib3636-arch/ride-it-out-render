@@ -68,7 +68,7 @@ case 'cystart':{
  put('cyCrowd1',17,{L:'up',R:'up',lift:wave,expr:'calm',headTilt:-6},[3.15,DECK,-1.15],{s:1.05});
  break;}
 case 'cymap':{
- const t=smooth(clamp((u-0.04)/0.9));
+ const t=clamp(u*1.03);
  put('cliff',21,{...shuffle(21),expr:'stubborn',headTilt:5,tilt:4},[lerp(57.9,62.1,t),DECK,1.55],{s:1.4});
  put('cyPro1',22,{...shuffle(22,9),expr:'strain',headTilt:-5},[lerp(56.9,60.4,t),DECK,0.35],{s:1.18});
  put('cyPro2',23,{...shuffle(23,18),expr:'strain',headTilt:6},[lerp(63.2,59.6,t),DECK,0.1],{s:1.16});
@@ -86,7 +86,7 @@ case 'cynight':{
  put('cyPro3',43,{L:'cross',R:'cross',expr:'tired',headTilt:q(Math.sin(f*.14+2)*7,1),tilt:3},[182.55,DECK+0.12,0.35],{s:1.12});
  break;}
 case 'cywake':{
- const t=smooth(clamp((u-0.03)/0.92));
+ const t=clamp(0.06+u*0.94);
  put('cliff',51,{...shuffle(51),expr:'shock',headTilt:7,tilt:4},[lerp(-2.7,2.75,t),DECK,1.85],{s:1.42});
  const nod=q(Math.sin(f*.15)*6,1);
  put('cyPro2',52,{L:'cheek',R:'belly',expr:'tired',headTilt:nod,tilt:4},[-3.1,DECK+0.12,59.95],{s:1.1});
@@ -94,7 +94,7 @@ case 'cywake':{
  put('cyPro3',54,{L:'cross',R:'cross',expr:'tired',headTilt:q(Math.sin(f*.13+2)*6,1)},[3.4,DECK+0.12,59.95],{s:1.1});
  break;}
 case 'cyfarm':{
- const t=smooth(clamp((u-0.03)/0.9));
+ const t=clamp(u*1.03);
  put('cliff',61,{...shuffle(61),expr:'stubborn',headTilt:5,tilt:4},[lerp(58.2,61.8,t),DECK+0,61.35],{s:1.4});
  put('cyCrowd2',62,{L:'point',R:'belly',lift:0.4,expr:'calm',headTilt:-6},[56.9,DECK,60.7],{s:1.08});
  break;}

@@ -1688,7 +1688,7 @@ const gLab=grp(120,120);{isRoom(gLab,'lab','GERM THEORY',{signW:4.8,clockX:2.85}
 const isGroups={ward:gWard,split:gSplit,autopsy:gAutopsy,hands:gHands,nick:gNick,pale:gPale,
 scrub:gScrub,chart:gChart,leave:gLeave,asylum:gAsylum,lab:gLab};
 
-const cyDyn={lanterns:[],flags:[],waves:[],smoke:[],hands:[],rain:[],globes:[],palms:[],bags:[],rafts:[],sails:[],parrots:[],clouds:[],spray:[],feathers:[],fins:[],suns:[],rings:[],ropes:[],sheep:[],movers:[],confetti:[],twinkles:[],bobbers:[]};
+const cyDyn={lanterns:[],flags:[],waves:[],smoke:[],hands:[],rain:[],globes:[],palms:[],bags:[],rafts:[],sails:[],parrots:[],clouds:[],spray:[],feathers:[],fins:[],suns:[],rings:[],ropes:[],sheep:[],movers:[],confetti:[],twinkles:[],bobbers:[],fireflies:[]};
 const cyWood=texM(P.planks(1),2,2,'#9a7a52'),cyWoodD=texM(P.planks(1),2,2,'#6e5236'),
 cyWoodL=texM(P.planks(3),2,2,'#b8986a'),cyStone=texM(P.stone(4),3,2,'#b0a28c'),
 cyStoneD=texM(P.stone(4),3,2,'#7e7462'),cyBrick=texM(P.stone(9),3,2,'#9a6a58'),
@@ -1965,6 +1965,11 @@ const cyFence=(p,z,x0=-8,x1=8)=>{for(let x=x0;x<=x1;x+=1.6)
   add(tbox(0.14,1.25,0.14,1),cyWoodD,x,DECK+0.62,z,p);
  for(const ry of[0.55,1.02])add(tbox(x1-x0,0.11,0.08,1),cyWood,(x0+x1)/2,DECK+ry,z,p,{cast:false});};
 
+const cyFireflies=(p,n=18)=>{for(let i=0;i<n;i++){
+ const fx=-4.4+((i*47)%88)/10,fy=DECK+0.9+((i*31)%30)/10,fz=2.3+(i%3)*0.55;
+ const fl=add(new THREE.SphereGeometry(0.045,8,6),
+  new THREE.MeshBasicMaterial({color:'#ffe98a',fog:true}),fx,fy,fz,p,{cast:false});
+ fl.userData={baseX:fx,baseY:fy,ph:i*1.73};fl.userData.ndSkip=true;cyDyn.fireflies.push(fl);}};
 // ---- S1 Start line Sydney 1983: farmer in overalls beside sleek pros ----
 const gCyStart=grp(0,0);{
  cyRoadBase(gCyStart,{dashes:false});
@@ -2020,7 +2025,7 @@ const gCyBoots=grp(120,0);{
 // ---- S4 Night: professionals sleep six hours ----
 const gCyNight=grp(180,0);{
  cyRoadBase(gCyNight,{dashes:false});
- cyStars(gCyNight);
+ cyStars(gCyNight);cyFireflies(gCyNight,18);
  cyTent(gCyNight,-2.45,-0.9,cyTent1,0.15);cyTent(gCyNight,0.1,-1.5,cyTent2,-0.1);cyTent(gCyNight,2.55,-0.9,cyTent3,-0.18);
  cyShoe(gCyNight,-3.3,DECK,0.75,0.8,cyNeon1,0.4);cyShoe(gCyNight,1.05,DECK,0.15,0.8,cyNeon3,-0.3);cyShoe(gCyNight,3.45,DECK,0.8,0.8,cyNeon2,0.25);
  // campfire with flickering flames
@@ -2043,8 +2048,8 @@ const gCyNight=grp(180,0);{
 function cyMoonBallFix(p){cySunBall(p,3.3,DECK+7.9,-14,true);}
 // ---- S5 2 a.m.: Cliff wakes by mistake, shuffles past ----
 const gCyWake=grp(0,60);{
- cyRoadBase(gCyWake,{dashSpeed:0.055,roadZ:1.5});
- cyStars(gCyWake,38);
+ cyRoadBase(gCyWake,{dashSpeed:0.095,roadZ:1.5});
+ cyStars(gCyWake,38);cyFireflies(gCyWake,22);
  cyTent(gCyWake,-3.1,-1.3,cyTent2,0.12);cyTent(gCyWake,0.4,-1.8,cyTent1,-0.08);cyTent(gCyWake,3.4,-1.3,cyTent3,-0.15);
  cyShoe(gCyWake,-2.2,DECK,-0.1,0.8,cyNeon2,0.35);cyShoe(gCyWake,2.5,DECK,-0.05,0.8,cyNeon1,-0.3);
  cyClock(gCyWake,-2.15,DECK+4.7,-3.0,1.45);
@@ -2326,6 +2331,10 @@ function worldState(S, f) {
         s.position.y=DECK+9.6-Math.sin(t*Math.PI)*1.6;}
       s.rotation.z=f*0.01;}
     else{s.position.x=s.userData.baseX;s.position.y=s.userData.baseY+Math.sin(f*0.05)*0.12;}});
+  cyDyn.fireflies.forEach((fl)=>{const ph=fl.userData.ph;
+    fl.position.x=fl.userData.baseX+Math.sin(f*0.11+ph)*0.85;
+    fl.position.y=fl.userData.baseY+Math.sin(f*0.17+ph*2.3)*0.42;
+    const k=0.6+0.7*Math.abs(Math.sin(f*0.21+ph));fl.scale.set(k,k,k);});
   isDyn.doors.forEach((d)=>{if(S.id===d.userData.shot){const t=smooth01(clamp01((u-0.12)/0.76));
     d.rotation.y=d.userData.open0+(d.userData.open1-d.userData.open0)*t+Math.sin(f*0.5)*0.012;}});
   isDyn.pages.forEach((pg)=>{const cyc=S.id==='asylum'?((f/34)+pg.userData.ph)%1:0;
