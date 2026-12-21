@@ -2158,7 +2158,7 @@ const jhFoamRow=(p,y,z,n=10,w=13)=>{for(let i=0;i<n;i++){
  fl.userData={baseX:fl.position.x,baseY:y,ph:i*1.23+z};gmDyn.waves.push(fl);}};
 const jhSea=(p)=>{ground(p,72,34,jhSeaM,0,-4,DECK-0.08);
  ground(p,72,12,jhSeaL,0,1.5,DECK-0.04);
- jhFoamRow(p,DECK+0.05,2.6,12);jhFoamRow(p,DECK+0.04,-1.8,11);jhFoamRow(p,DECK+0.03,-5.6,10);
+ jhFoamRow(p,DECK+0.04,-1.8,11);jhFoamRow(p,DECK+0.03,-5.6,10);
  gmWaveRow(p,DECK+0.02,-3.6,10,15,'#35799c');gmWaveRow(p,DECK+0.0,0.6,9,14,'#2e6f92');
  for(const[hx,hz,hr,hh]of[[-11,-16,8,2.8],[10,-17,9,3.4],[0,-20,12,4.0]]){
   const h=add(new THREE.SphereGeometry(hr,16,11),toon({color:'#4a7a52'}),hx,DECK-hh*0.35,hz,p,{cast:false});
