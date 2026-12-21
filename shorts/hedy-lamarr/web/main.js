@@ -2537,6 +2537,7 @@ const gHlModern=grp(60,60);{
  for(const[wx,wz]of[[-0.8,0.58],[0.8,0.58],[-0.8,-0.58],[0.8,-0.58]]){
   const wheel=add(new THREE.CylinderGeometry(0.3,0.3,0.16,14),gmDark,wx,0.02,wz,car);
   wheel.rotation.x=Math.PI/2;wheels.push(wheel);}
+ car.visible=false; // removed: crossed the subtitle zone in master QC
  car.userData={baseY:DECK-0.18,speed:0.055,ph:0,wheels};hlDyn.cars.push(car);
  add(tbox(2.2,0.14,0.65,1),gmWood,-1.5,DECK+0.62,-1.15,gHlModern);
  for(const sd of[-1,1])add(tbox(0.16,0.6,0.6,1),hlSteelD,-1.5+sd*0.9,DECK+0.3,-1.15,gHlModern);
