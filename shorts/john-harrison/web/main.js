@@ -2217,6 +2217,7 @@ const gJhPrize=grp(60,0);{
  gmClock(gJhPrize,-4.55,DECK+5.3,-5.15,1.15);
  gmBooks(gJhPrize,4.5,DECK+3.7,-5.15,7,1.7);gmBooks(gJhPrize,-4.5,DECK+3.6,-5.15,7,1.7);
  jhCrates(gJhPrize,-4.9,-0.7,2);jhCrates(gJhPrize,4.55,-0.6,2);
+ gmConfetti(gJhPrize,30);
  gmLowBoard(gJhPrize,['BRITAIN','OFFERED'],-1.45,'#24384e','#f6f2e6');
  gmLowBoard(gJhPrize,['£20,000','PRIZE'],1.45,'#6a1e2a','#f6f2e6');
 }
@@ -2556,6 +2557,7 @@ function worldState(S, f) {
     const dip=cyc<0.3?Math.sin(cyc/0.3*Math.PI):0;
     p.position.y=p.userData.baseY-dip*0.16;
     p.rotation.z=-dip*0.35;});
+  gmDyn.globes.forEach((b)=>{b.rotation.y=f*0.035;});
   isDyn.doors.forEach((d)=>{if(S.id===d.userData.shot){const t=smooth01(clamp01((u-0.12)/0.76));
     d.rotation.y=d.userData.open0+(d.userData.open1-d.userData.open0)*t+Math.sin(f*0.5)*0.012;}});
   isDyn.pages.forEach((pg)=>{const cyc=S.id==='asylum'?((f/34)+pg.userData.ph)%1:0;

@@ -3,7 +3,7 @@
 import { idle, blinkAt, q } from './motion.js';
 export const FPS=30,TOTAL=1005,DECK=2;
 export const SHOTS=[
-{id:'jhhook',a:0,b:153,light:'day',drift:1.6},{id:'jhprize',a:154,b:318,light:'warm',drift:1.4},
+{id:'jhhook',a:0,b:153,light:'day',drift:1.6},{id:'jhprize',a:154,b:318,light:'warm',drift:2.3},
 {id:'jhclock',a:319,b:477,light:'warm',drift:1.4},{id:'jhwatch',a:478,b:646,light:'warm',drift:1.4},
 {id:'jhship',a:647,b:809,light:'day',drift:1.6},{id:'jhboard',a:810,b:879,light:'warm',drift:1.4},
 {id:'jhparl',a:880,b:1004,light:'warm',drift:1.4}];
