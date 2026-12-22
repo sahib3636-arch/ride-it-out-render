@@ -2253,7 +2253,7 @@ const gBcAbbott=grp(60,0);{
 const gBcTrain=grp(120,0);{
  bcField(gBcTrain,{sunX:5.0});
  // hangar + windsock already in field; Nieuport centre, calendar right
- bcHangar(gBcTrain,-3.9,-4.6,4.4,2.9,false);
+ bcHangar(gBcTrain,-3.35,-4.8,4.2,2.9,false);
  bcPlane(gBcTrain,0.25,DECK+1.95,-1.55,0.88,bcBody2,bcCream,'#24384e');
  bcCalendar(gBcTrain,3.25,DECK+3.9,-3.6);
  strut([3.25,DECK,-3.6],[3.25,DECK+2.8,-3.6],0.07,gmWoodD,gBcTrain);
@@ -2375,7 +2375,7 @@ const gBcScout=grp(180,60);{
  bcField(gBcScout,{sunX:4.6});
  // parked Jenny right background, still prop disc faint
  bcPlane(gBcScout,3.45,DECK+1.65,-4.7,0.6,bcBody,bcWing,'#24384e');
- bcHangar(gBcScout,-4.2,-5.2,4.2,2.7,false);
+ bcHangar(gBcScout,-3.55,-5.4,4.0,2.7,false);
  // parachute canopy settled over the marked spot, centre
  bcChute(gBcScout,-0.35,DECK+2.35,-1.7,1.02);
  // white landing circle + marker flags
