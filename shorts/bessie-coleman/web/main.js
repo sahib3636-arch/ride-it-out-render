@@ -2084,7 +2084,7 @@ const bcHangar=(p,x,z,w=5.6,h=3.6,refused=true)=>{const g=new THREE.Group();g.po
   br.rotation.z=sd*0.72;}
  add(tbox(0.5,0.62,0.18,1),bcGoldM,0,1.55,1.52,g,{cast:false});
  add(new THREE.TorusGeometry(0.2,0.05,7,16),bcIronM,0,1.95,1.52,g,{cast:false});
- gmBoard(['FLIGHT SCHOOL'],3.1,0.72,0,h+0.38,1.68,g,'#24384e','#f6f2e6');
+ gmBoard(['FLIGHT SCHOOL'],2.5,0.62,0,h+0.38,1.68,g,'#24384e','#f6f2e6');
  if(refused)gmBoard(['REFUSED'],2.3,0.78,0,2.85,1.55,g,'#b8282b','#f6f2e6');
  gmWindow(g,-w/2+0.75,h-0.75,1.36,0.7,0.9,false);
  gmWindow(g,w/2-0.75,h-0.75,1.36,0.7,0.9,false);
@@ -2253,7 +2253,7 @@ const gBcAbbott=grp(60,0);{
 const gBcTrain=grp(120,0);{
  bcField(gBcTrain,{sunX:5.0});
  // hangar + windsock already in field; Nieuport centre, calendar right
- bcHangar(gBcTrain,-3.35,-4.8,4.2,2.9,false);
+ bcHangar(gBcTrain,-2.95,-4.9,4.2,2.9,false);
  bcPlane(gBcTrain,0.25,DECK+1.95,-1.55,0.88,bcBody2,bcCream,'#24384e');
  bcCalendar(gBcTrain,3.25,DECK+3.9,-3.6);
  strut([3.25,DECK,-3.6],[3.25,DECK+2.8,-3.6],0.07,gmWoodD,gBcTrain);
@@ -2375,7 +2375,7 @@ const gBcScout=grp(180,60);{
  bcField(gBcScout,{sunX:4.6});
  // parked Jenny right background, still prop disc faint
  bcPlane(gBcScout,3.45,DECK+1.65,-4.7,0.6,bcBody,bcWing,'#24384e');
- bcHangar(gBcScout,-3.55,-5.4,4.0,2.7,false);
+ bcHangar(gBcScout,-3.15,-5.5,4.0,2.7,false);
  // parachute canopy settled over the marked spot, centre
  bcChute(gBcScout,-0.35,DECK+2.35,-1.7,1.02);
  // white landing circle + marker flags
